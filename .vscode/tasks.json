@@ -1,0 +1,67 @@
+{
+  // See https://go.microsoft.com/fwlink/?LinkId=733558
+  // for the documentation about the tasks.json format
+  "version": "2.0.0",
+  "tasks": [
+    //
+    // CMake Configure
+    //
+    {
+      "type": "cmake",
+      "label": "CMake: Configure win-debug",
+      "command": "configure",
+      "preset": "win-debug"
+    },
+    {
+      "type": "cmake",
+      "label": "CMake: Configure win-release",
+      "command": "configure",
+      "preset": "win-release"
+    },
+    //
+    // CMake Build & Install
+    //
+    {
+      "type": "cmake",
+      "label": "CMake: Build win-debug",
+      "command": "build",
+      "preset": "win-debug",
+      "dependsOn": "CMake: Configure win-debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+    },
+    {
+      "type": "cmake",
+      "label": "CMake: Build win-release",
+      "command": "build",
+      "preset": "win-release",
+      "dependsOn": "CMake: Configure win-release",
+      "group": "build"
+    },
+    //
+    // Run Benchmark
+    //
+    {
+      "type": "shell",
+      "label": "Run: [Debug] benchmark.exe",
+      "command": "${workspaceFolder}/out/install/debug/bin/benchmark.exe",
+      "args": [],
+      "options": {
+        "cwd": "${workspaceFolder}/out/install/debug/bin"
+      },
+      "problemMatcher": []
+    },
+    {
+      "type": "shell",
+      "label": "Run: [Release] benchmark.exe",
+      "command": "${workspaceFolder}/out/install/release/bin/benchmark.exe",
+      "args": [],
+      "options": {
+        "cwd": "${workspaceFolder}/out/install/release/bin"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

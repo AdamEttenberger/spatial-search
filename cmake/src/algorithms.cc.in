@@ -1,0 +1,6 @@
+namespace api {
+struct Registry;
+} // namespace api
+
+@extern_declarations@
+void register_all_algorithms(api::Registry& registry) {@calls@}

@@ -1,0 +1,49 @@
+#pragma once
+
+#include <optional>
+
+#include <api/forward/circle.h>
+#include <api/forward/vec2.h>
+
+#include <api/scalar.h>
+
+namespace api {
+
+struct vec2;
+struct Circle;
+
+struct Rect final {
+  Scalar xmin;
+  Scalar ymin;
+  Scalar xmax;
+  Scalar ymax;
+
+  [[nodiscard]] constexpr bool empty() const noexcept;
+  [[nodiscard]] constexpr bool is_normalized() const noexcept;
+  [[nodiscard]] constexpr Rect normalized() const noexcept;
+  [[nodiscard]] constexpr Scalar width() const noexcept;
+  [[nodiscard]] constexpr Scalar height() const noexcept;
+  [[nodiscard]] constexpr Scalar cx() const noexcept;
+  [[nodiscard]] constexpr Scalar cy() const noexcept;
+  [[nodiscard]] constexpr vec2 center() const noexcept;
+  [[nodiscard]] constexpr Scalar area() const noexcept;
+  [[nodiscard]] constexpr Scalar perimeter() const noexcept;
+  [[nodiscard]] constexpr Scalar aspect_ratio() const noexcept;
+
+  /// @return The lower bound, vec2{xmin, ymin}
+  [[nodiscard]] constexpr vec2 min() const noexcept;
+  /// @return The upper bound, vec2{xmax, ymax}
+  [[nodiscard]] constexpr vec2 max() const noexcept;
+  /// @return The closest point to the rectangle, may be contained by the rectangle.
+  [[nodiscard]] constexpr vec2 clamp(vec2 v) const noexcept;
+  /// @return The closest point to the edge of the rectangle.
+  [[nodiscard]] constexpr vec2 clamp_edge(vec2 v) const noexcept;
+
+  [[nodiscard]] constexpr bool contains(vec2 v) const noexcept;
+  [[nodiscard]] constexpr bool intersects(const Rect& rhs) const noexcept;
+  [[nodiscard]] constexpr bool intersects(const Circle& circle) const noexcept;
+
+  [[nodiscard]] constexpr std::optional<Rect> intersection(const Rect& rhs) const noexcept;
+};
+
+} // namespace api

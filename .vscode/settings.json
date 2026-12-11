@@ -1,0 +1,15 @@
+{
+  "editor.formatOnSave": true,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  "editor.tabSize": 2,
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.trimAutoWhitespace": true,
+  "cmake.configureOnOpen": false,
+  "cmake.configureOnEdit": false,
+  "cmake.automaticReconfigure": false,
+  "cmake.useCMakePresets": "always",
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
+  "C_Cpp.default.cppStandard": "c++26",
+}

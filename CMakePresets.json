@@ -1,0 +1,40 @@
+{
+  "version": 13,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 5,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "win-debug",
+      "binaryDir": "${sourceDir}/out/build/debug/",
+      "installDir": "${sourceDir}/out/install/debug/",
+      "generator": "Visual Studio 18 2026"
+    },
+    {
+      "name": "win-release",
+      "binaryDir": "${sourceDir}/out/build/release/",
+      "installDir": "${sourceDir}/out/install/release/",
+      "generator": "Visual Studio 18 2026"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-debug",
+      "configurePreset": "win-debug",
+      "configuration": "Debug",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    }
+  ]
+}
