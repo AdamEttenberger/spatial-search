@@ -29,7 +29,7 @@ Grid::Grid(const std::span<const vec2> values) noexcept
   const Scalar width = area_.width();
   const Scalar height = area_.height();
   cellsize_ = std::max(width, height) / kMaxCellsInAxis;
-  inverse_cellsize_ = 1.0f / cellsize_;
+  inverse_cellsize_ = 1.0_scalar / cellsize_;
   columns_ = static_cast<std::size_t>(std::floor(width * inverse_cellsize_)) + 1;
   rows_ = static_cast<std::size_t>(std::floor(height * inverse_cellsize_)) + 1;
   cells_ = core::Buffer<GridCell>(columns_ * rows_);
