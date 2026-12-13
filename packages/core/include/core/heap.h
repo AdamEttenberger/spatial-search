@@ -55,7 +55,7 @@ struct alignas(std::hardware_destructive_interference_size) Heap final {
 
   std::size_t copy(const std::span<T> output) {
     const auto [_, output_end] = std::ranges::copy(values() | std::views::take(output.size()), output.begin());
-    return std::distance(output.begin(), output_end);
+    return static_cast<std::size_t>(std::ranges::distance(output.begin(), output_end));
   }
 
  private:
