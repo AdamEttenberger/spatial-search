@@ -22,10 +22,10 @@ struct UniformGridAlgorithm final : public Algorithm {
 
   std::string_view name() const override { return "UniformGridAlgorithm"; }
 
-  virtual void setup(const std::span<const vec2> points) { grid.emplace(points); }
-  virtual void teardown() { grid.reset(); }
+  void setup(const std::span<const vec2> points) override { grid.emplace(points); }
+  void teardown() override { grid.reset(); }
 
-  std::size_t query(const Circle& target, const std::span<vec2> results) {
+  std::size_t query(const Circle& target, const std::span<vec2> results) override {
     return grid->find_nearest_points(target, results);
   }
 

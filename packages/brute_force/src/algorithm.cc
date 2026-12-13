@@ -17,10 +17,10 @@ struct BruteForceAlgorithm final : public Algorithm {
 
   std::string_view name() const override { return "BruteForceAlgorithm"; }
 
-  virtual void setup(const std::span<const vec2> points) { points_.emplace(std::from_range, points); }
-  virtual void teardown() { points_.reset(); }
+  void setup(const std::span<const vec2> points) override { points_.emplace(std::from_range, points); }
+  void teardown() override { points_.reset(); }
 
-  std::size_t query(const Circle& target, const std::span<vec2> results) {
+  std::size_t query(const Circle& target, const std::span<vec2> results) override {
     return find_nearest_points(std::span{*points_}, target, results);
   }
 
