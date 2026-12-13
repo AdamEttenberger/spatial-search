@@ -54,3 +54,4 @@ jobs:
       with:
         name: benchmark-${{ matrix.preset }}
         path: benchmark_results.json
+        archive: false
