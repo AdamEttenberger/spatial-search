@@ -19,7 +19,7 @@ constexpr vec2 vec2::make(T x, T y) noexcept {
 template <typename T>
   requires std::is_arithmetic_v<T>
 constexpr vec2 vec2::make(std::initializer_list<T> values) noexcept {
-  return vec2{static_cast<Scalar>(values.data()[0]), static_cast<Scalar>(values.data()[1])};
+  return vec2{static_cast<Scalar>(values.begin()), static_cast<Scalar>(values.begin() + 1)};
 }
 
 inline constexpr decltype(auto) vec2::operator[](this auto&& self, std::size_t index) noexcept {
