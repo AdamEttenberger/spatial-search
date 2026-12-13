@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <memory>
 #include <type_traits>
@@ -48,8 +49,9 @@ struct Buffer final {
   [[nodiscard]] constexpr auto begin(this auto&& self) noexcept { return self.data_; }
   [[nodiscard]] constexpr auto end(this auto&& self) noexcept { return self.data_ + self.capacity_; }
 
-  template <typename... Args>
-  constexpr void construct_at(std::size_t index, Args&&... args) noexcept {
+  template <std::integral Index, typename... Args>
+    requires std::same_as<Index, std::size_t> || std::same_as<Index, std::ptrdiff_t>
+  constexpr void construct_at(Index index, Args&&... args) noexcept {
     assert(index < capacity_);
     std::construct_at(data_ + index, std::forward<Args>(args)...);
   }
