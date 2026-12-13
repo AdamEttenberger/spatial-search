@@ -43,8 +43,8 @@ Grid::Grid(const std::span<const vec2> values) noexcept
     }
     auto cell_begin = points_.begin();
     for (const auto& [index, count] : counts | std::views::enumerate) {
-      const std::size_t cell_x = index % columns_;
-      const std::size_t cell_y = index / columns_;
+      const std::size_t cell_x = static_cast<std::size_t>(index % columns_);
+      const std::size_t cell_y = static_cast<std::size_t>(index / columns_);
       const vec2 origin = area_.min() + (vec2::make({cell_x, cell_y}) * cellsize_);
       const Rect cell_bounds{origin.x, origin.y, origin.x + cellsize_, origin.y + cellsize_};
       cells_.construct_at(index, std::span{cell_begin, count}, cell_bounds, cell_x, cell_y);
