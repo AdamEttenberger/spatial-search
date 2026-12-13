@@ -7,16 +7,57 @@
   },
   "configurePresets": [
     {
-      "name": "win-debug",
-      "binaryDir": "${sourceDir}/out/build/debug/",
-      "installDir": "${sourceDir}/out/install/debug/",
+      "name": "base-msvc",
+      "hidden": true,
       "generator": "Visual Studio 18 2026"
     },
     {
+      "name": "base-clang",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "base-gcc",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "win-debug",
+      "inherits": "base-msvc",
+      "binaryDir": "${sourceDir}/out/build/debug/",
+      "installDir": "${sourceDir}/out/install/debug/"
+    },
+    {
       "name": "win-release",
+      "inherits": "base-msvc",
+      "binaryDir": "${sourceDir}/out/build/release/",
+      "installDir": "${sourceDir}/out/install/release/"
+    },
+    {
+      "name": "linux-gcc-release",
+      "inherits": "base-gcc",
       "binaryDir": "${sourceDir}/out/build/release/",
       "installDir": "${sourceDir}/out/install/release/",
-      "generator": "Visual Studio 18 2026"
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-clang-release",
+      "inherits": "base-clang",
+      "binaryDir": "${sourceDir}/out/build/release/",
+      "installDir": "${sourceDir}/out/install/release/",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -31,6 +72,22 @@
     {
       "name": "win-release",
       "configurePreset": "win-release",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc-release",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "linux-clang-release",
+      "configurePreset": "linux-clang-release",
       "configuration": "Release",
       "targets": [
         "install"
