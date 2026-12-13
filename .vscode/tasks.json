@@ -27,10 +27,7 @@
       "command": "build",
       "preset": "win-debug",
       "dependsOn": "CMake: Configure win-debug",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
+      "group": "build"
     },
     {
       "type": "cmake",
@@ -38,7 +35,10 @@
       "command": "build",
       "preset": "win-release",
       "dependsOn": "CMake: Configure win-release",
-      "group": "build"
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
     },
     //
     // Run Benchmark
