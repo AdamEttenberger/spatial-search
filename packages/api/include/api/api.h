@@ -40,7 +40,7 @@ struct Registry {
     algorithms.emplace_back(std::make_unique<T>());
   }
 
-  auto records() {
+  auto records() const {
     return algorithms | std::views::transform([](const auto& ptr) -> Algorithm& {
              return *ptr;
            });
