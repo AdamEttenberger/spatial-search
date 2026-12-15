@@ -1,8 +1,5 @@
 #pragma once
 
-#include <benchmark/registration.h>
-#include <benchmark/state.h>
-
 #include <algorithm>
 #include <array>
 #include <ranges>
