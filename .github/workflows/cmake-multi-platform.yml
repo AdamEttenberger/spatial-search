@@ -43,7 +43,7 @@ jobs:
     #  run: ctest --build-config ${{ matrix.build_type }}
 
     - name: Run Google Benchmark
-      run: ${{ github.workspace }}/out/install/release/bin/benchmark --benchmark_format=json --benchmark_out=benchmark_results.json
+      run: ${{ github.workspace }}/out/install/release/bin/benchmark --benchmark_format=json --benchmark_out="benchmark-${{ matrix.preset }}.json"
 
     # TODO:
     # -name: Analyze Results
