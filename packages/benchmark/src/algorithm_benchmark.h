@@ -41,7 +41,6 @@ struct TestCase final {
 
   [[nodiscard]] bool validate(const TestResult& actual) const noexcept {
     if (actual.found != expected_distances.size() || actual.found > query_limit) {
-      __debugbreak();
       return false;
     }
     const std::vector<Scalar> actual_distances =
