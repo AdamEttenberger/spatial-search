@@ -94,6 +94,10 @@ int main(int argc, char** argv) {
   algorithm_benchmark::Harness harness;
   for (api::Algorithm& algorithm : harness.algorithms()) {
     for (const algorithm_benchmark::TestConfig& config : harness.configs()) {
+      benchmark::RegisterBenchmark(std::format("{}/BM_Setup/{}", algorithm.name(), config.label), BM_Setup,
+                                   std::ref(algorithm), std::cref(config));
+    }
+    for (const algorithm_benchmark::TestConfig& config : harness.configs()) {
       benchmark::RegisterBenchmark(std::format("{}/BM_Query/{}", algorithm.name(), config.label), BM_Query,
                                    std::ref(algorithm), std::cref(config));
     }
