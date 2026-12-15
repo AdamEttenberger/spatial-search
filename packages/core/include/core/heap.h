@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include <api/scalar.h>
+#include <core/math/scalar.h>
 
 #ifdef _MSC_VER
 #pragma warning(push)
@@ -35,12 +35,12 @@ struct alignas(std::hardware_destructive_interference_size) Heap final {
 
   [[nodiscard]] std::size_t size() const { return nodes.size(); }
   [[nodiscard]] bool full() const { return capacity.has_value() && capacity.value() == size(); }
-  [[nodiscard]] std::optional<api::Scalar> top_priority() const {
+  [[nodiscard]] std::optional<Scalar> top_priority() const {
     return nodes.empty() ? std::nullopt : std::optional(nodes.front().priority);
   }
   [[nodiscard]] auto values() const { return nodes | std::views::transform(&Node::value); }
 
-  void add(T value, api::Scalar priority) {
+  void add(T value, Scalar priority) {
     if (!capacity.has_value() || size() < capacity.value()) {
       nodes.emplace_back(std::move(value), priority);
     } else {
@@ -61,7 +61,7 @@ struct alignas(std::hardware_destructive_interference_size) Heap final {
  private:
   struct Node {
     T value;
-    api::Scalar priority;
+    Scalar priority;
   };
   std::optional<std::size_t> capacity;
   std::vector<Node> nodes;

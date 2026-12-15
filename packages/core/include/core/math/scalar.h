@@ -4,7 +4,7 @@
 #include <numbers>
 #include <type_traits>
 
-namespace api {
+namespace core {
 
 template <typename T>
 concept FloatingPoint = std::floating_point<T>;
@@ -22,4 +22,4 @@ constexpr Scalar TAU = PI * 2.0_scalar;
 
 } // namespace constants
 
-} // namespace api
+} // namespace core

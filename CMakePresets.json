@@ -9,7 +9,11 @@
     {
       "name": "base-msvc",
       "hidden": true,
-      "generator": "Visual Studio 18 2026"
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      }
     },
     {
       "name": "base-clang",

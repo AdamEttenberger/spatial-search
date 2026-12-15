@@ -2,21 +2,21 @@
 
 #include <optional>
 
-#include <api/forward/circle.h>
-#include <api/forward/vec2.h>
+#include <core/math/forward/circle.h>
+#include <core/math/forward/vec2.h>
 
-#include <api/scalar.h>
+#include <core/math/scalar.h>
 
-namespace api {
+namespace core {
 
 struct vec2;
 struct Circle;
 
 struct Rect final {
-  Scalar xmin;
-  Scalar ymin;
-  Scalar xmax;
-  Scalar ymax;
+  Scalar xmin{};
+  Scalar ymin{};
+  Scalar xmax{};
+  Scalar ymax{};
 
   [[nodiscard]] constexpr bool empty() const noexcept;
   [[nodiscard]] constexpr bool is_normalized() const noexcept;
@@ -46,4 +46,7 @@ struct Rect final {
   [[nodiscard]] constexpr std::optional<Rect> intersection(const Rect& rhs) const noexcept;
 };
 
-} // namespace api
+static_assert(std::is_trivially_copyable_v<Rect>,
+              "Rect expected trivially copyable, else verify pass-by-{value|ref} semantics.");
+
+} // namespace core

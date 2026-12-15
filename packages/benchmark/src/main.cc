@@ -2,121 +2,78 @@
 #include <benchmark/state.h>
 
 #include <algorithm>
-#include <array>
-#include <random>
+#include <format>
 #include <ranges>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <api/api.h>
-#include <core/heap.h>
+#include <core/core.h>
 
-#include <brute_force/brute_force.h>
+#include "algorithm_benchmark.h"
 
 namespace {
 
-struct Sample {
-  api::Circle target;
-  std::vector<api::Scalar> expected_distances;
-  std::span<api::vec2> output;
-  std::size_t found;
-};
+static void BM_Algorithm(benchmark::State& state, api::Algorithm& algorithm,
+                         const algorithm_benchmark::TestConfig& config) {
+  state.SetLabel(std::string(algorithm.name()));
+  algorithm.setup(config.points);
+  scope_exit guard([&algorithm]() {
+    algorithm.teardown();
+  });
+  std::vector<algorithm_benchmark::TestResult> results;
+  using iteration_type = decltype(state.iterations());
+  iteration_type max_results = 0;
 
-constexpr std::size_t POINT_COUNT = 5'000'000;
-constexpr std::size_t SAMPLE_COUNT = 1'000;
-constexpr std::size_t MAX_KNN = 200;
+  {
+    std::vector<std::size_t> found_counts;
+    std::vector<std::vector<vec2>> found_points;
+    found_counts.resize(config.test_cases.size());
+    found_points.resize(config.test_cases.size());
+    for (const auto& [index, points] : found_points | std::views::enumerate) {
+      points.resize(config.test_cases[index].query_limit);
+    }
+    auto staging_results = std::views::zip(found_counts, found_points);
 
-api::Registry registry;
-std::array<api::vec2, POINT_COUNT> points;
-std::array<Sample, SAMPLE_COUNT> samples;
-std::array<api::vec2, SAMPLE_COUNT * MAX_KNN> output_buffer;
+    {
+      std::size_t index = 0;
+      for (auto _ : state) {
+        const algorithm_benchmark::TestCase test_case = config.test_cases[index];
+        auto staging_result = staging_results[index];
+        std::get<std::size_t&>(staging_result) =
+          algorithm.query(test_case.target, std::span{std::get<std::vector<vec2>&>(staging_result)});
+        ++index;
+        if (index == config.test_cases.size()) {
+          index = 0;
+        }
+      }
+      max_results = std::min<iteration_type>(static_cast<iteration_type>(config.test_cases.size()), state.iterations());
+    }
 
-std::vector<api::Scalar> solve_expected_distances(const api::Circle& target, std::size_t limit) {
-  std::vector<api::Scalar> results;
-  results.reserve(limit);
-  std::vector<api::vec2> found_points(limit);
-  const std::size_t found = brute_force::find_nearest_points(std::span{points}, target, std::span{found_points});
-  std::ranges::copy(
-    found_points | std::views::take(found) | std::views::transform([&target](api::vec2 point) -> api::Scalar {
-      return target.origin.distance(point);
-    }),
-    std::back_inserter(results));
-  std::ranges::sort(results);
-  return results;
+    results.reserve(max_results);
+    for (iteration_type iteration : std::views::iota(0, max_results)) {
+      auto staging_result = staging_results[iteration];
+      auto& stanging_points = std::get<std::vector<vec2>&>(staging_result);
+      const std::size_t stanging_point_count = std::get<std::size_t&>(staging_result);
+      stanging_points.resize(stanging_point_count);
+      results.emplace_back(std::move(stanging_points), stanging_point_count);
+    }
+  }
+
+  {
+    for (const auto& [index, test_case] : config.test_cases | std::views::take(max_results) | std::views::enumerate) {
+      if (!test_case.validate(results[index])) {
+        state.SkipWithError("Algorithm produced an incorrect result");
+        return;
+      }
+    }
+    state.SetItemsProcessed(state.iterations());
+  }
 }
 
 } // namespace
-
-void register_all_algorithms(api::Registry&); // cmake/src/algorithms.cc.in
-
-static void BM_Algorithm(benchmark::State& state, api::Algorithm& test_case) {
-  test_case.setup(std::span(points));
-  // Perform setup here
-  for (auto _ : state) {
-    for (auto& sample : samples) {
-      sample.found = test_case.query(sample.target, sample.output);
-    }
-  }
-  state.SetLabel(std::string{test_case.name()});
-
-  for (const Sample& sample : samples) {
-    std::vector<api::Scalar> actual_distances =
-      sample.output
-      | std::views::take(sample.found)
-      | std::views::transform([&target = sample.target.origin](const api::vec2& point) {
-          return target.distance(point);
-        })
-      | std::ranges::to<std::vector>();
-    std::ranges::sort(actual_distances);
-    if (actual_distances != sample.expected_distances) {
-      std::vector<api::Scalar> diff;
-      std::ranges::set_symmetric_difference(actual_distances, sample.expected_distances, std::back_inserter(diff));
-      state.SkipWithError("Algorithm produced an incorrect result");
-    }
-  }
-}
-
-void GlobalSetup() {
-  register_all_algorithms(registry);
-
-  auto rng = std::mt19937(1337);
-  std::uniform_int_distribution<std::size_t> dist_index(0uz, 100uz);
-  std::uniform_real_distribution<api::Scalar> dist_position(-1000.0, 1000.0);
-  std::uniform_real_distribution<api::Scalar> dist_radius(0.0, 200.0);
-  for (api::vec2& point : points) {
-    point = api::vec2{
-      .x = dist_position(rng),
-      .y = dist_position(rng),
-    };
-  }
-  std::size_t output_offset = 0;
-  for (Sample& sample : samples) {
-    const api::Circle target{
-      .origin =
-        api::vec2{
-          .x = dist_position(rng),
-          .y = dist_position(rng),
-        },
-      .radius = dist_radius(rng),
-    };
-    const std::span<api::vec2> output(output_buffer.begin() + output_offset, dist_index(rng));
-    output_offset += output.size();
-    sample = Sample{
-      .target = target,
-      .expected_distances = solve_expected_distances(target, output.size()),
-      .output = output,
-    };
-  }
-
-  for (api::Algorithm& algorithm : registry.records()) {
-    benchmark::RegisterBenchmark("BM_Algorithm", [&test_case = algorithm](benchmark::State& state) {
-      BM_Algorithm(state, test_case);
-    });
-  }
-}
-
-void GlobalTeardown() {}
 
 int main(int argc, char** argv) {
   benchmark::MaybeReenterWithoutASLR(argc, argv);
@@ -125,10 +82,15 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  GlobalSetup();
-  benchmark::RunSpecifiedBenchmarks();
-  GlobalTeardown();
+  algorithm_benchmark::Harness harness;
+  for (api::Algorithm& algorithm : harness.algorithms()) {
+    for (const algorithm_benchmark::TestConfig& config : harness.configs()) {
+      benchmark::RegisterBenchmark(std::format("BM_Algorithm/{}", config.label), BM_Algorithm, std::ref(algorithm),
+                                   std::cref(config));
+    }
+  }
 
+  benchmark::RunSpecifiedBenchmarks();
   benchmark::Shutdown();
   return 0;
 }

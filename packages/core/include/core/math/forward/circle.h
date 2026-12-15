@@ -1,18 +1,18 @@
 #pragma once
 
-#include <api/forward/rect.h>
-#include <api/forward/vec2.h>
+#include <core/math/forward/rect.h>
+#include <core/math/forward/vec2.h>
 
-#include <api/scalar.h>
+#include <core/math/scalar.h>
 
-namespace api {
+namespace core {
 
 struct vec2;
 struct Rect;
 
 struct Circle final {
-  vec2 origin;
-  Scalar radius;
+  vec2 origin{};
+  Scalar radius{};
 
   [[nodiscard]] constexpr Scalar area() const noexcept;
   [[nodiscard]] constexpr Scalar circumference() const noexcept;
@@ -33,4 +33,7 @@ struct Circle final {
   [[nodiscard]] constexpr bool intersects(const Circle& rhs) const noexcept;
 };
 
-} // namespace api
+static_assert(std::is_trivially_copyable_v<Circle>,
+              "Circle expected trivially copyable, else verify pass-by-{value|ref} semantics.");
+
+} // namespace core

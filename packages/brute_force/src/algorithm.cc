@@ -1,32 +1,25 @@
+#include <brute_force/algorithm.h>
+
 #include <cstddef>
-#include <optional>
 #include <span>
 #include <string_view>
-#include <vector>
 
-#include <api/api.h>
+#include <core/math.h>
 
-#include <brute_force/brute_force.h>
+#include <brute_force/find_nearest_points.h>
 
 namespace brute_force {
 
-using namespace api;
+BruteForceAlgorithm::~BruteForceAlgorithm() = default;
 
-struct BruteForceAlgorithm final : public Algorithm {
-  ~BruteForceAlgorithm() override = default;
+std::string_view BruteForceAlgorithm::name() const { return "BruteForceAlgorithm"; }
 
-  std::string_view name() const override { return "BruteForceAlgorithm"; }
+void BruteForceAlgorithm::setup(const std::span<const vec2> points) { points_.emplace(std::from_range, points); }
+void BruteForceAlgorithm::teardown() { points_.reset(); }
 
-  void setup(const std::span<const vec2> points) override { points_.emplace(std::from_range, points); }
-  void teardown() override { points_.reset(); }
-
-  std::size_t query(const Circle& target, const std::span<vec2> results) override {
-    return find_nearest_points(std::span{*points_}, target, results);
-  }
-
- private:
-  std::optional<std::vector<api::vec2>> points_;
-};
+std::size_t BruteForceAlgorithm::query(const Circle& target, const std::span<vec2> results) {
+  return find_nearest_points(std::span{*points_}, target, results);
+}
 
 } // namespace brute_force
 

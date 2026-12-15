@@ -5,12 +5,9 @@
 #include <cstddef>
 #include <ranges>
 
-#include <api/api.h>
-#include <core/heap.h>
+#include <core/core.h>
 
 namespace uniform_grid {
-
-using namespace api;
 
 namespace {
 
@@ -32,22 +29,22 @@ Grid::Grid(const std::span<const vec2> values) noexcept
   inverse_cellsize_ = 1.0_scalar / cellsize_;
   columns_ = static_cast<std::size_t>(std::floor(width * inverse_cellsize_)) + 1;
   rows_ = static_cast<std::size_t>(std::floor(height * inverse_cellsize_)) + 1;
-  cells_ = core::Buffer<GridCell>(columns_ * rows_);
+  const std::size_t gridsize = columns_ * rows_;
+  cells_.reserve(gridsize);
 
-  core::Buffer<std::size_t> counts(cells_.capacity());
+  std::vector<std::size_t> counts(gridsize, 0);
   // Compute how many Points each gridcell contains then point each cell to the appropriate range in `points_`.
   {
-    std::ranges::fill(counts, 0);
     for (const vec2& p : values) {
       ++counts[cell_index(p)];
     }
     auto cell_begin = points_.begin();
     for (const auto& [index, count] : counts | std::views::enumerate) {
-      const std::size_t cell_x = static_cast<std::size_t>(index % columns_);
-      const std::size_t cell_y = static_cast<std::size_t>(index / columns_);
-      const vec2 origin = area_.min() + (vec2::make({cell_x, cell_y}) * cellsize_);
+      const std::size_t x = index % columns_;
+      const std::size_t y = index / columns_;
+      const vec2 origin = area_.min() + (vec2::make(x, y) * cellsize_);
       const Rect cell_bounds{origin.x, origin.y, origin.x + cellsize_, origin.y + cellsize_};
-      cells_.construct_at(index, std::span{cell_begin, count}, cell_bounds, cell_x, cell_y);
+      cells_.emplace_back(std::span{cell_begin, count}, cell_bounds, x, y);
       cell_begin += count;
     }
   }
@@ -90,8 +87,8 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
   const Rect target_bounds = target.bounds();
 
   const std::size_t xmin = cell_x(target_bounds.xmin);
-  const std::size_t xmax = cell_x(target_bounds.xmax);
   const std::size_t ymin = cell_y(target_bounds.ymin);
+  const std::size_t xmax = cell_x(target_bounds.xmax);
   const std::size_t ymax = cell_y(target_bounds.ymax);
 
   const std::size_t left_distance = target_cell.x - xmin;
@@ -144,6 +141,9 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
   };
 
   for (const GridCell& cell : impl()) {
+    if (cell.points.empty()) {
+      continue;
+    }
     const Scalar min_distance_to_cell = cell.bounds.clamp(target.origin).distance_squared(target.origin);
     if (min_distance_to_cell > target.radius_squared()) {
       continue;
@@ -157,13 +157,13 @@ std::size_t Grid::find_nearest_points(const Circle& target, const std::span<vec2
     return 0;
   }
 
-  core::Heap<vec2> heap(output.size());
+  Heap<vec2> heap(output.size());
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
     if (heap.full() && min_distance_to_cell > heap.top_priority()) {
       continue;
     }
     for (const vec2& point : cell.points) {
-      const api::Scalar distance_sq = target.origin.distance_squared(point);
+      const Scalar distance_sq = target.origin.distance_squared(point);
       if (distance_sq > target.radius_squared()) {
         continue;
       }

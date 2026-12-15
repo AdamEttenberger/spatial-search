@@ -2,13 +2,13 @@
 
 #include <cmath>
 
-#include <api/forward/circle.h>
-#include <api/forward/rect.h>
-#include <api/forward/vec2.h>
+#include <core/math/forward/circle.h>
+#include <core/math/forward/rect.h>
+#include <core/math/forward/vec2.h>
 
-#include <api/scalar.h>
+#include <core/math/scalar.h>
 
-namespace api {
+namespace core {
 
 inline constexpr Scalar Circle::area() const noexcept { return constants::PI * radius_squared(); }
 inline constexpr Scalar Circle::circumference() const noexcept { return constants::DOUBLE * constants::PI * radius; }
@@ -45,4 +45,4 @@ inline constexpr bool Circle::intersects(const Circle& rhs) const noexcept {
   return origin.distance_squared(rhs.origin) <= (radius_sum * radius_sum);
 }
 
-} // namespace api
+} // namespace core

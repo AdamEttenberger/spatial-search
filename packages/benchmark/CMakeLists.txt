@@ -18,8 +18,7 @@ endif()
 target_link_libraries("${PROJECT_NAME}"
   PRIVATE
     "api"
-    "core"
-    "benchmark"
+    "benchmark::benchmark"
 )
 
 target_sources("${PROJECT_NAME}"

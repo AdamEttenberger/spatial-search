@@ -29,7 +29,6 @@ else()
 endif()
 
 option(USE_DOUBLE_PRECISION "Use double precision as default for math types" ON)
-option(USE_DOUBLE_PRECISION "Use double precision as default for math types" OFF)
 
 # Common libraries / interfaces
 add_subdirectory("packages/api")

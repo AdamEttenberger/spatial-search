@@ -15,7 +15,6 @@ endif()
 target_link_libraries("${PROJECT_NAME}"
   PRIVATE
     "api"
-    "core"
 )
 
 target_include_directories("${PROJECT_NAME}"

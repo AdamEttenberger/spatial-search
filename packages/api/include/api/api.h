@@ -8,10 +8,8 @@
 #include <string_view>
 #include <vector>
 
-#include <api/circle.h>
-#include <api/rect.h>
-#include <api/scalar.h>
-#include <api/vec2.h>
+#include <core/math/forward/circle.h>
+#include <core/math/forward/vec2.h>
 
 namespace api {
 
@@ -22,7 +20,7 @@ struct Algorithm {
 
   /// @brief Initialize data structures and metadata required to run the query.
   /// @param points
-  virtual void setup(const std::span<const vec2> points) = 0;
+  virtual void setup(const std::span<const core::vec2> points) = 0;
 
   /// @brief
   virtual void teardown() = 0;
@@ -31,7 +29,7 @@ struct Algorithm {
   /// @param target The circular target area to search.
   /// @param results The output buffer to fill.
   /// @return The number of elements found.
-  virtual std::size_t query(const Circle& target, const std::span<vec2> results) = 0;
+  virtual std::size_t query(const core::Circle& target, const std::span<core::vec2> results) = 0;
 };
 
 struct Registry {

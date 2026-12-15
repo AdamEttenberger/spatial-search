@@ -4,13 +4,13 @@
 #include <cmath>
 #include <optional>
 
-#include <api/forward/circle.h>
-#include <api/forward/rect.h>
-#include <api/forward/vec2.h>
+#include <core/math/forward/circle.h>
+#include <core/math/forward/rect.h>
+#include <core/math/forward/vec2.h>
 
-#include <api/scalar.h>
+#include <core/math/scalar.h>
 
-namespace api {
+namespace core {
 
 inline constexpr bool Rect::empty() const noexcept { return xmin == xmax && ymin == ymax; }
 inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
@@ -28,7 +28,7 @@ inline constexpr Scalar Rect::perimeter() const noexcept { return constants::DOU
 inline constexpr Scalar Rect::aspect_ratio() const noexcept { return (!empty()) ? width() / height() : 0.0_scalar; }
 
 inline constexpr vec2 Rect::min() const noexcept { return vec2{xmin, ymin}; }
-inline constexpr vec2 Rect::max() const noexcept { return vec2{ymin, ymax}; }
+inline constexpr vec2 Rect::max() const noexcept { return vec2{xmax, ymax}; }
 
 inline constexpr vec2 Rect::clamp(vec2 v) const noexcept {
   return vec2{std::clamp(v.x, xmin, xmax), std::clamp(v.y, ymin, ymax)};
@@ -37,7 +37,7 @@ inline constexpr vec2 Rect::clamp(vec2 v) const noexcept {
 inline constexpr vec2 Rect::clamp_edge(vec2 v) const noexcept {
   const vec2 p = clamp(v);
   const Scalar near_x = (v.x - xmin < xmax - v.x) ? xmin : xmax;
-  const Scalar near_y = (v.y - ymin < xmax - v.y) ? ymin : ymax;
+  const Scalar near_y = (v.y - ymin < ymax - v.y) ? ymin : ymax;
   return (std::abs(p.x - near_x) < std::abs(p.y - near_y)) ? vec2{near_x, p.y} : vec2{p.x, near_y};
 }
 
@@ -64,4 +64,4 @@ inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const n
   return result;
 }
 
-} // namespace api
+} // namespace core

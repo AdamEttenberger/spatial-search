@@ -3,27 +3,25 @@
 #include <cstddef>
 #include <generator>
 #include <span>
+#include <vector>
 
-#include <api/api.h>
-#include <core/buffer.h>
+#include <core/math.h>
 
 namespace uniform_grid {
 
-using namespace api;
-
 struct GridCell final {
-  GridCell(const std::span<vec2> points, Rect bounds, std::size_t x, std::size_t y)
+  GridCell(std::span<vec2> points, Rect bounds, std::size_t x, std::size_t y)
       : points(points)
       , bounds(bounds)
       , x(x)
       , y(y) {}
   GridCell(const GridCell&) = delete;
   GridCell& operator=(const GridCell&) = delete;
-  GridCell(GridCell&&) = delete;
-  GridCell& operator=(GridCell&&) = delete;
+  GridCell(GridCell&&) = default;
+  GridCell& operator=(GridCell&&) = default;
   ~GridCell() = default;
 
-  const std::span<vec2> points;
+  std::span<vec2> points;
   Rect bounds;
   std::size_t x;
   std::size_t y;
@@ -56,14 +54,14 @@ struct Grid final {
   /// @return Generator which yields pairs of GridCell and the minimum distance between the cell and `target`.
   [[nodiscard]] std::generator<std::pair<const GridCell&, Scalar>> find_cells(const Circle& target) const noexcept;
 
-  core::Buffer<vec2> points_;
-  core::Buffer<GridCell> cells_;
+  std::vector<vec2> points_;
+  std::vector<GridCell> cells_;
 
-  Rect area_;
-  Scalar cellsize_;
-  Scalar inverse_cellsize_;
-  std::size_t columns_;
-  std::size_t rows_;
+  Rect area_{};
+  Scalar cellsize_{};
+  Scalar inverse_cellsize_{};
+  std::size_t columns_{};
+  std::size_t rows_{};
 };
 
 } // namespace uniform_grid

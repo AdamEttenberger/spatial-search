@@ -1,37 +1,23 @@
-#include <algorithm>
-#include <array>
-#include <cmath>
+#include <uniform_grid/algorithm.h>
+
 #include <cstddef>
-#include <functional>
-#include <memory>
-#include <numeric>
-#include <ranges>
 #include <span>
+#include <string_view>
 
-#include <api/api.h>
-#include <core/heap.h>
-
-#include <uniform_grid/grid.h>
+#include <core/math.h>
 
 namespace uniform_grid {
 
-using namespace api;
+UniformGridAlgorithm::~UniformGridAlgorithm() = default;
 
-struct UniformGridAlgorithm final : public Algorithm {
-  ~UniformGridAlgorithm() override = default;
+std::string_view UniformGridAlgorithm::name() const { return "UniformGridAlgorithm"; }
 
-  std::string_view name() const override { return "UniformGridAlgorithm"; }
+void UniformGridAlgorithm::setup(const std::span<const vec2> points) { grid.emplace(points); }
+void UniformGridAlgorithm::teardown() { grid.reset(); }
 
-  void setup(const std::span<const vec2> points) override { grid.emplace(points); }
-  void teardown() override { grid.reset(); }
-
-  std::size_t query(const Circle& target, const std::span<vec2> results) override {
-    return grid->find_nearest_points(target, results);
-  }
-
- private:
-  std::optional<Grid> grid;
-};
+std::size_t UniformGridAlgorithm::query(const Circle& target, const std::span<vec2> results) {
+  return grid->find_nearest_points(target, results);
+}
 
 } // namespace uniform_grid
 
