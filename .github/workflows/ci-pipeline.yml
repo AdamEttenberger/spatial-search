@@ -1,0 +1,13 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    uses: ./.github/workflows/cmake-multi-platform.yml
+  publish-benchmark-results:
+    needs: build
+    if: ${{ needs.build.result == 'success' }}
+    uses: ./.github/workflows/publish-benchmark-results.yml

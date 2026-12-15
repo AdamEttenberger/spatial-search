@@ -16,9 +16,18 @@
 
 namespace {
 
-static void BM_Algorithm(benchmark::State& state, api::Algorithm& algorithm,
-                         const algorithm_benchmark::TestConfig& config) {
-  state.SetLabel(std::string(algorithm.name()));
+static void BM_Setup(benchmark::State& state, api::Algorithm& algorithm,
+                     const algorithm_benchmark::TestConfig& config) {
+  for (auto _ : state) {
+    algorithm.setup(config.points);
+    state.PauseTiming();
+    algorithm.teardown();
+    state.ResumeTiming();
+  }
+}
+
+static void BM_Query(benchmark::State& state, api::Algorithm& algorithm,
+                     const algorithm_benchmark::TestConfig& config) {
   algorithm.setup(config.points);
   scope_exit guard([&algorithm]() {
     algorithm.teardown();
@@ -85,11 +94,12 @@ int main(int argc, char** argv) {
   algorithm_benchmark::Harness harness;
   for (api::Algorithm& algorithm : harness.algorithms()) {
     for (const algorithm_benchmark::TestConfig& config : harness.configs()) {
-      benchmark::RegisterBenchmark(std::format("BM_Algorithm/{}", config.label), BM_Algorithm, std::ref(algorithm),
-                                   std::cref(config));
+      benchmark::RegisterBenchmark(std::format("{}/BM_Query/{}", algorithm.name(), config.label), BM_Query,
+                                   std::ref(algorithm), std::cref(config));
     }
   }
 
+  benchmark::SetDefaultTimeUnit(benchmark::kNanosecond);
   benchmark::RunSpecifiedBenchmarks();
   benchmark::Shutdown();
   return 0;
