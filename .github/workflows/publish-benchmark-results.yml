@@ -36,7 +36,8 @@ jobs:
         pip install matplotlib
 
     - uses: actions/checkout@v7
-      persist-credentials: false
+      with:
+        persist-credentials: false
 
     - name: Download all build artifacts
       uses: actions/download-artifact@v8
