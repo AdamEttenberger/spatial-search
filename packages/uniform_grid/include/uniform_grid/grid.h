@@ -27,7 +27,7 @@ struct GridCell final {
   std::size_t y;
 };
 
-/// @brief Bounding uniform grid which containing all points.
+/// @brief Bounded uniform grid for a static set of points.
 struct Grid final {
   explicit Grid(std::span<const vec2> values) noexcept;
 
