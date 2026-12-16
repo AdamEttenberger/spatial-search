@@ -11,4 +11,8 @@ jobs:
   publish-benchmark-results:
     needs: build
     if: ${{ needs.build.result == 'success' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/publish-benchmark-results.yml
