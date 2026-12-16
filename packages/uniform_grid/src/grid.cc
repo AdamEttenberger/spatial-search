@@ -15,7 +15,7 @@ constexpr std::size_t kMaxCellsInAxis = 200;
 
 } // namespace
 
-Grid::Grid(const std::span<const vec2> values) noexcept
+Grid::Grid(std::span<const vec2> values) noexcept
     : points_(values.size()) {
   for (const vec2& p : values) {
     area_.xmin = std::min(area_.xmin, p.x);
@@ -152,7 +152,7 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
   }
 }
 
-std::size_t Grid::find_nearest_points(const Circle& target, const std::span<vec2> output) const noexcept {
+std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept {
   if (output.empty() || !bounds().intersects(target)) {
     return 0;
   }

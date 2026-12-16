@@ -29,12 +29,12 @@ struct GridCell final {
 
 /// @brief Bounding uniform grid which containing all points.
 struct Grid final {
-  explicit Grid(const std::span<const vec2> values) noexcept;
+  explicit Grid(std::span<const vec2> values) noexcept;
 
   /// @return Iterator to collect the nearest vec2 points that intersect the `target`, starting from the hit GridCells
   /// and expanding out in rings. Results are not guaranteed to be in nearest order.
   /// @return Generator which yields the nearest `limit` vec2 within `target`.
-  [[nodiscard]] std::size_t find_nearest_points(const Circle& target, const std::span<vec2> output) const noexcept;
+  [[nodiscard]] std::size_t find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept;
 
  private:
   [[nodiscard]] std::size_t cell_x(Scalar value) const noexcept;

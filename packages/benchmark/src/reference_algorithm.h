@@ -15,7 +15,7 @@
 namespace algorithm_benchmark {
 
 struct ReferenceAlgorithm final : private api::Algorithm {
-  ReferenceAlgorithm(const std::span<const core::vec2> points) { setup(points); }
+  ReferenceAlgorithm(std::span<const core::vec2> points) { setup(points); }
   ~ReferenceAlgorithm() override { teardown(); }
 
   std::vector<Scalar> solve(const Circle& target, std::size_t query_limit) {
@@ -26,11 +26,9 @@ struct ReferenceAlgorithm final : private api::Algorithm {
 
  private:
   std::string_view name() const override { return "ReferenceAlgorithm"; }
-  void setup(const std::span<const vec2> points) override { impl.setup(points); }
+  void setup(std::span<const vec2> points) override { impl.setup(points); }
   void teardown() override { impl.teardown(); }
-  std::size_t query(const Circle& target, const std::span<vec2> results) override {
-    return impl.query(target, results);
-  }
+  std::size_t query(const Circle& target, std::span<vec2> results) override { return impl.query(target, results); }
 
   uniform_grid::UniformGridAlgorithm impl;
 };

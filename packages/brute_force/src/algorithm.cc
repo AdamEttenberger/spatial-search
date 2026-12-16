@@ -14,10 +14,10 @@ BruteForceAlgorithm::~BruteForceAlgorithm() = default;
 
 std::string_view BruteForceAlgorithm::name() const { return "BruteForceAlgorithm"; }
 
-void BruteForceAlgorithm::setup(const std::span<const vec2> points) { points_.emplace(std::from_range, points); }
+void BruteForceAlgorithm::setup(std::span<const vec2> points) { points_.emplace(std::from_range, points); }
 void BruteForceAlgorithm::teardown() { points_.reset(); }
 
-std::size_t BruteForceAlgorithm::query(const Circle& target, const std::span<vec2> results) {
+std::size_t BruteForceAlgorithm::query(const Circle& target, std::span<vec2> results) {
   return find_nearest_points(std::span{*points_}, target, results);
 }
 

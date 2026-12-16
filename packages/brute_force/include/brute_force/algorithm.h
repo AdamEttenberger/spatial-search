@@ -17,10 +17,10 @@ struct BruteForceAlgorithm final : public api::Algorithm {
 
   std::string_view name() const override;
 
-  void setup(const std::span<const core::vec2> points) override;
+  void setup(std::span<const core::vec2> points) override;
   void teardown() override;
 
-  std::size_t query(const core::Circle& target, const std::span<core::vec2> results) override;
+  std::size_t query(const core::Circle& target, std::span<core::vec2> results) override;
 
  private:
   std::optional<std::vector<core::vec2>> points_;

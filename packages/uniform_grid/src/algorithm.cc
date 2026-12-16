@@ -12,10 +12,10 @@ UniformGridAlgorithm::~UniformGridAlgorithm() = default;
 
 std::string_view UniformGridAlgorithm::name() const { return "UniformGridAlgorithm"; }
 
-void UniformGridAlgorithm::setup(const std::span<const vec2> points) { grid.emplace(points); }
+void UniformGridAlgorithm::setup(std::span<const vec2> points) { grid.emplace(points); }
 void UniformGridAlgorithm::teardown() { grid.reset(); }
 
-std::size_t UniformGridAlgorithm::query(const Circle& target, const std::span<vec2> results) {
+std::size_t UniformGridAlgorithm::query(const Circle& target, std::span<vec2> results) {
   return grid->find_nearest_points(target, results);
 }
 

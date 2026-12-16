@@ -53,7 +53,7 @@ struct alignas(std::hardware_destructive_interference_size) Heap final {
     std::ranges::push_heap(nodes, Comp{}, &Node::priority);
   }
 
-  std::size_t copy(const std::span<T> output) {
+  std::size_t copy(std::span<T> output) {
     const auto [_, output_end] = std::ranges::copy(values() | std::views::take(output.size()), output.begin());
     return static_cast<std::size_t>(std::ranges::distance(output.begin(), output_end));
   }

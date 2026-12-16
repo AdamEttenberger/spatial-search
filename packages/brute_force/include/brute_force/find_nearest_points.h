@@ -8,7 +8,7 @@
 
 namespace brute_force {
 
-[[nodiscard]] std::size_t find_nearest_points(const std::span<const core::vec2> points, const core::Circle& target,
-                                              const std::span<core::vec2> output) noexcept;
+[[nodiscard]] std::size_t find_nearest_points(std::span<const core::vec2> points, const core::Circle& target,
+                                              std::span<core::vec2> output) noexcept;
 
 } // namespace brute_force
