@@ -15,7 +15,7 @@ target_compile_options("${PROJECT_NAME}"
   INTERFACE
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4>"
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/w14265>"
-    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wconversion;-Wno-sign-conversion;-Wdouble-promotion>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wconversion;-Wno-sign-conversion;-Wdouble-promotion;-Wno-error=interference-size>"
 )
 
 target_include_directories("${PROJECT_NAME}"
