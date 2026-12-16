@@ -27,8 +27,10 @@ struct GridCell final {
   std::size_t y;
 };
 
-/// @brief Bounded uniform grid for a static set of points.
+/// @brief Bounded uniform grid for a range of static points.
 struct Grid final {
+  /// @brief Groups the provided points into gridcells.
+  /// @param values Points to **copy** into the Grid.
   explicit Grid(std::span<const vec2> values) noexcept;
 
   /// @return Iterator to collect the nearest vec2 points that intersect the `target`. Results are not guaranteed to
