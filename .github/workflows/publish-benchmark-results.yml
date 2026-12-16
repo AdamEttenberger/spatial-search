@@ -23,7 +23,6 @@ jobs:
 
     env:
       BENCHMARK_FILE: benchmarks.json
-      GRAPH_FILE: benchmarks.png
 
     steps:
     - name: Install dependencies
