@@ -40,6 +40,8 @@ def read_artifacts(directory):
   global _result
   root = Path(directory)
   for path in sorted(root.rglob("benchmark-*.json")):
+    if not path.is_file():
+      continue
     with path.open(encoding="utf-8") as f:
       platform = _result.setdefault(Path(path).stem, {})
       parse_google_benchmark(platform, json.load(f))
