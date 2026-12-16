@@ -41,7 +41,7 @@ def make_graph(benchmark_fullname, benchmark_history, output):
   )
   fig.suptitle(benchmark_fullname, fontsize=14)
   axs[0, 0].set_title("Time & CPU")
-  axs[0, 0].set_xlabel("Commits")
+  axs[0, 0].set_xlabel("CI Run")
   axs[0, 0].set_ylabel("Time (ns, lower is better)")
   axs[0, 0].plot(real_time, label="Time")
   axs[0, 0].plot(cpu_time, label="CPU")
@@ -49,7 +49,7 @@ def make_graph(benchmark_fullname, benchmark_history, output):
   axs[0, 0].legend()
   if items_per_second:
     axs[1, 0].set_title("Throughput")
-    axs[1, 0].set_xlabel("Commits")
+    axs[1, 0].set_xlabel("CI Run")
     axs[1, 0].set_ylabel("Items/s (x1000, higher is better)")
     axs[1, 0].plot(items_per_second, label="Items/s")
     axs[1, 0].grid(True)
