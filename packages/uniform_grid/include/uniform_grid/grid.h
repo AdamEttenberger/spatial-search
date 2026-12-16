@@ -10,7 +10,7 @@
 namespace uniform_grid {
 
 struct GridCell final {
-  GridCell(std::span<vec2> points, Rect bounds, std::size_t x, std::size_t y)
+  GridCell(std::span<vec2> points, const Rect& bounds, std::size_t x, std::size_t y)
       : points(points)
       , bounds(bounds)
       , x(x)
