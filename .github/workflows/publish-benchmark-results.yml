@@ -22,7 +22,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     env:
-      GITHUB_PAGES_URL: ${{ steps.deployment.outputs.page_url }}
       BENCHMARK_FILE: benchmarks.json
       GRAPH_FILE: benchmarks.png
 
