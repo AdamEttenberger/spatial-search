@@ -6,12 +6,6 @@ project(uniform_grid
 
 add_library("${PROJECT_NAME}" STATIC)
 
-if(IPO_SUPPORTED)
-  set_property(TARGET "${PROJECT_NAME}"
-    PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
-  )
-endif()
-
 target_link_libraries("${PROJECT_NAME}"
   PRIVATE
     "api"

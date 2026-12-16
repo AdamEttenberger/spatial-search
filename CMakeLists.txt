@@ -5,8 +5,6 @@ project(spatial_search
 )
 
 include(GNUInstallDirs)
-include(CheckIPOSupported)
-check_ipo_supported(RESULT IPO_SUPPORTED)
 
 # Include CMake generators and utilities
 include("${CMAKE_SOURCE_DIR}/cmake/algorithms.cc.cmake")
@@ -29,6 +27,15 @@ else()
 endif()
 
 option(USE_DOUBLE_PRECISION "Use double precision as default for math types" ON)
+option(USE_INTERPROCEDURAL_OPTIMIZATION "Use double precision as default for math types" ON)
+
+if(USE_INTERPROCEDURAL_OPTIMIZATION)
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT IPO_SUPPORTED)
+  if(IPO_SUPPORTED)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+  endif()
+endif()
 
 # Common libraries / interfaces
 add_subdirectory("packages/api")

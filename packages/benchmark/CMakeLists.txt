@@ -9,12 +9,6 @@ set_target_properties("${PROJECT_NAME}" PROPERTIES
     OUTPUT_NAME "benchmark"
 )
 
-if(IPO_SUPPORTED)
-  set_property(TARGET "${PROJECT_NAME}"
-    PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
-  )
-endif()
-
 target_link_libraries("${PROJECT_NAME}"
   PRIVATE
     "api"

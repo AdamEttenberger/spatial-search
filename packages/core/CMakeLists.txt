@@ -6,12 +6,6 @@ project(core
 
 add_library("${PROJECT_NAME}" INTERFACE)
 
-if(IPO_SUPPORTED)
-  set_property(TARGET "${PROJECT_NAME}"
-    PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
-  )
-endif()
-
 target_compile_definitions("${PROJECT_NAME}"
   INTERFACE
     "USE_DOUBLE_PRECISION=$<IF:$<BOOL:${USE_DOUBLE_PRECISION}>,1,0>"
