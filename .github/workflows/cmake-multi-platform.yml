@@ -26,6 +26,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      persist-credentials: false
 
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
