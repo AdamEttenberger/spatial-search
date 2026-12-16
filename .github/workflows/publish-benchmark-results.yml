@@ -1,7 +1,7 @@
 name: Process benchmark results
 
 on:
-  workflow_run:
+  workflow_call:
 
 jobs:
   process:
