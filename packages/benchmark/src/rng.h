@@ -27,7 +27,7 @@ struct RNG final {
   }
 
  private:
-  std::mt19937 rng_{1337};
+  std::mt19937 rng_ = std::mt19937(1337);
 };
 
 } // namespace algorithm_benchmark
