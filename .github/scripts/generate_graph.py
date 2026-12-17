@@ -50,7 +50,7 @@ def make_graph(benchmark_fullname, benchmark_history, output):
   if items_per_second:
     axs[1, 0].set_title("Throughput")
     axs[1, 0].set_xlabel("CI Run")
-    axs[1, 0].set_ylabel("Items/s (x1000, higher is better)")
+    axs[1, 0].set_ylabel("Query/s (higher is better)")
     axs[1, 0].plot(items_per_second, label="Items/s")
     axs[1, 0].grid(True)
     axs[1, 0].legend()
