@@ -47,6 +47,7 @@ def make_graph(benchmark_fullname, benchmark_history, output):
   axs[0, 0].plot(cpu_time, label="CPU")
   axs[0, 0].grid(True)
   axs[0, 0].legend()
+  axs[0, 0].xaxis.get_major_locator().set_params(integer=True)
   if items_per_second:
     axs[1, 0].set_title("Throughput")
     axs[1, 0].set_xlabel("CI Run")
@@ -54,6 +55,7 @@ def make_graph(benchmark_fullname, benchmark_history, output):
     axs[1, 0].plot(items_per_second, label="Items/s")
     axs[1, 0].grid(True)
     axs[1, 0].legend()
+    axs[1, 0].xaxis.get_major_locator().set_params(integer=True)
   plt.tight_layout()
   plt.savefig(output, dpi=150, bbox_inches="tight")
 
