@@ -43,6 +43,7 @@ add_subdirectory("packages/core")
 
 # Algorithm libraries registered via `register_algorithms`
 add_subdirectory("packages/brute_force")
+add_subdirectory("packages/quad_tree")
 add_subdirectory("packages/uniform_grid")
 
 # Must be last to ensure all packages have been registered via `register_algorithms`
