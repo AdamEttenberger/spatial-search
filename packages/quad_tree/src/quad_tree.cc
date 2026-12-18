@@ -46,6 +46,11 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     const QuadNode& node = nodes_[pending.back()];
     pending.pop_back();
 
+    const Scalar min_distance_to_node = node.bounds.clamp(target.origin).distance_squared(target.origin);
+    if (heap.full() && min_distance_to_node > heap.top_priority()) {
+      continue;
+    }
+
     if (node.first_child) {
       for (uint32_t index : std::views::iota(node.first_child, node.first_child + 4)) {
         const QuadNode& child = nodes_[index];
