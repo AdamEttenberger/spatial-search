@@ -18,10 +18,7 @@ constexpr std::size_t kMaxCellsInAxis = 200;
 Grid::Grid(std::span<const vec2> values) noexcept
     : points_(values.size()) {
   for (const vec2& p : values) {
-    area_.xmin = std::min(area_.xmin, p.x);
-    area_.ymin = std::min(area_.ymin, p.y);
-    area_.xmax = std::max(area_.xmax, p.x);
-    area_.ymax = std::max(area_.ymax, p.y);
+    area_.expandToInclude(p);
   }
   const Scalar width = area_.width();
   const Scalar height = area_.height();

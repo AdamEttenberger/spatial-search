@@ -64,4 +64,11 @@ inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const n
   return result;
 }
 
+inline constexpr void Rect::expandToInclude(const vec2& v) noexcept {
+  xmin = std::min(xmin, v.x);
+  ymin = std::min(ymin, v.y);
+  xmax = std::max(xmax, v.x);
+  ymax = std::max(ymax, v.y);
+}
+
 } // namespace core

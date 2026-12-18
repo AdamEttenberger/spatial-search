@@ -44,6 +44,8 @@ struct Rect final {
   [[nodiscard]] constexpr bool intersects(const Circle& circle) const noexcept;
 
   [[nodiscard]] constexpr std::optional<Rect> intersection(const Rect& rhs) const noexcept;
+
+  [[nodiscard]] constexpr void expandToInclude(const vec2& v) noexcept;
 };
 
 static_assert(std::is_trivially_copyable_v<Rect>,
