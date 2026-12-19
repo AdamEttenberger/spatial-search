@@ -57,22 +57,6 @@ out/install/release/bin/benchmark.exe
 
 ## Setup Time
 
-<details><summary>[Windows] BruteForceAlgorithm/BM_Setup</summary>
-
-![Brute Force Algorithm setup time, 100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BruteForceAlgorithm-BM_Setup-100K.png)
-
-![Brute Force Algorithm setup time, 10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BruteForceAlgorithm-BM_Setup-10M.png)
-
-</details>
-
-<details><summary>[Linux] BruteForceAlgorithm/BM_Setup</summary>
-
-![Brute Force Algorithm setup time, 100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BruteForceAlgorithm-BM_Setup-100K.png)
-
-![Brute Force Algorithm setup time, 10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BruteForceAlgorithm-BM_Setup-10M.png)
-
-</details>
-
 <details><summary>[Windows] */BM_Setup</summary>
 
 ![100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Setup-100K.png)
