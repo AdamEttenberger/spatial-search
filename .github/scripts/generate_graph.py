@@ -3,12 +3,14 @@
 
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
 # Must be set before importing pyplot, render image in memory.
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import numpy as np
 
 def read_benchmark(filename):
   root = None
@@ -16,21 +18,20 @@ def read_benchmark(filename):
     root = json.load(f)
   return root
 
-def make_graph(benchmark_fullname, benchmark_history, output):
-  if not benchmark_history:
+def make_graph(title, algorithms, output):
+  dates = sorted({item["date"] for history in algorithms.values() for item in history})
+  if not dates:
     return
-  include_ips = benchmark_history[0].get("items_per_second")
-  real_time = []
-  cpu_time = []
-  items_per_second = []
-  for item in benchmark_history:
-    real_time.append(item["real_time"])
-    cpu_time.append(item["cpu_time"])
-    if include_ips:
-      items_per_second.append(item["items_per_second"])
+  by_date = {name: {item["date"]: item for item in history} for name, history in algorithms.items()}
+  panels = [
+    ("Time", "Time (ns, lower is better)", "real_time"),
+    ("CPU", "CPU (ns, lower is better)", "cpu_time"),
+  ]
+  if any(item.get("items_per_second") for history in algorithms.values() for item in history):
+    panels.append(("Throughput", "Query/s (higher is better)", "items_per_second"))
 
   padding = 1.0
-  rows = 1 if not items_per_second else 2
+  rows = len(panels)
   fig, axs = plt.subplots(
     nrows=rows,
     ncols=1,
@@ -39,25 +40,17 @@ def make_graph(benchmark_fullname, benchmark_history, output):
     # fontsize=14,
     squeeze=False
   )
-  fig.suptitle(benchmark_fullname, fontsize=14)
-  axs[0, 0].set_title("Time & CPU")
-  axs[0, 0].set_xlabel("CI Run")
-  axs[0, 0].set_ylabel("Time (ns, lower is better)")
-  axs[0, 0].plot(real_time, label="Time")
-  axs[0, 0].plot(cpu_time, label="CPU")
-  axs[0, 0].grid(True)
-  axs[0, 0].legend()
-  axs[0, 0].xaxis.get_major_locator().set_params(integer=True)
-  axs[0, 0].ticklabel_format(style="plain", axis="y")
-  if items_per_second:
-    axs[1, 0].set_title("Throughput")
-    axs[1, 0].set_xlabel("CI Run")
-    axs[1, 0].set_ylabel("Query/s (higher is better)")
-    axs[1, 0].plot(items_per_second, label="Items/s")
-    axs[1, 0].grid(True)
-    axs[1, 0].legend()
-    axs[1, 0].xaxis.get_major_locator().set_params(integer=True)
-    axs[1, 0].ticklabel_format(style="plain", axis="y")
+  fig.suptitle(title, fontsize=14)
+  for ax, (panel_title, ylabel, key) in zip(axs[:, 0], panels):
+    ax.set_title(panel_title)
+    ax.set_xlabel("CI Run")
+    ax.set_ylabel(ylabel)
+    for algorithm_name in algorithms:
+      ax.plot([by_date[algorithm_name].get(date, {}).get(key, np.nan) for date in dates], label=algorithm_name)
+    ax.grid(True)
+    ax.legend()
+    ax.xaxis.get_major_locator().set_params(integer=True)
+    ax.ticklabel_format(style="plain", axis="y")
   plt.tight_layout()
   plt.savefig(output, dpi=150, bbox_inches="tight")
 
@@ -72,10 +65,13 @@ def main():
   platforms = read_benchmark(args.benchmark_file)
   for platform_name, platform_data in platforms.items():
     base_path = Path(args.output_dir, platform_name)
+    Path(base_path).mkdir(parents=True, exist_ok=True)
+    groups = defaultdict(dict)
     for benchmark_fullname, benchmark_history in platform_data.items():
-      Path(base_path).mkdir(parents=True, exist_ok=True)
       algorithm_name, benchmark_name, total_points = benchmark_fullname.split("/")
-      make_graph(benchmark_fullname, benchmark_history, Path(base_path, f"{algorithm_name}-{benchmark_name}-{total_points}.{args.format}"))
+      groups[(benchmark_name, total_points)][algorithm_name] = benchmark_history
+    for (benchmark_name, total_points), algorithms in groups.items():
+      make_graph(f"{benchmark_name}/{total_points}", algorithms, Path(base_path, f"{benchmark_name}-{total_points}.{args.format}"))
 
 
 if __name__ == "__main__":
