@@ -63,6 +63,9 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
         if (min_distance_sq > radius_squared) {
           continue;
         }
+        if (heap.full() && min_distance_sq > heap.top_priority()) {
+          continue;
+        }
         pending.emplace_back(index, min_distance_sq);
       }
       continue;
