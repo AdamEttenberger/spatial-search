@@ -36,32 +36,41 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     return 0;
   }
 
+  struct Pending final {
+    uint32_t index{};
+    Scalar min_distance_sq{};
+  };
+
   Heap<vec2> heap(output.size());
-  std::vector<uint32_t> pending = {0};
+  std::vector<Pending> pending = {{0, 0.0_scalar}};
+  const Scalar radius_squared = target.radius_squared();
   while (!pending.empty()) {
-    const QuadNode& node = nodes_[pending.back()];
+    const Pending current = pending.back();
     pending.pop_back();
 
-    const Scalar min_distance_to_node = node.bounds.clamp(target.origin).distance_squared(target.origin);
-    if (heap.full() && min_distance_to_node > heap.top_priority()) {
+    if (heap.full() && current.min_distance_sq > heap.top_priority()) {
       continue;
     }
 
+    const QuadNode& node = nodes_[current.index];
     if (node.first_child) {
       for (uint32_t index : std::views::iota(node.first_child, node.first_child + 4)) {
         const QuadNode& child = nodes_[index];
-        const Scalar min_distance_to_child = child.bounds.clamp(target.origin).distance_squared(target.origin);
-        if (min_distance_to_child > target.radius_squared()) {
+        if (child.end_point - child.begin_point == 0) {
           continue;
         }
-        pending.emplace_back(index);
+        const Scalar min_distance_sq = child.bounds.clamp(target.origin).distance_squared(target.origin);
+        if (min_distance_sq > radius_squared) {
+          continue;
+        }
+        pending.emplace_back(index, min_distance_sq);
       }
       continue;
     }
-    for (uint32_t index : std::views::iota(node.begin_point, node.end_point)) {
+    for (uint32_t index = node.begin_point; index < node.end_point; ++index) {
       const vec2& point = points_[index];
       const Scalar distance_sq = target.origin.distance_squared(point);
-      if (distance_sq > target.radius_squared()) {
+      if (distance_sq > radius_squared) {
         continue;
       }
       heap.add(point, distance_sq);
@@ -71,10 +80,14 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
 }
 
 void FlatQuadTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
-  QuadNode& node = nodes_[node_index];
+  const QuadNode node = nodes_[node_index];
   if (node.end_point - node.begin_point <= MAX_LEAF_POINTS || depth >= MAX_DEPTH) {
     return;
   }
+  const uint32_t first_child = static_cast<uint32_t>(nodes_.size());
+  nodes_[node_index].first_child = first_child;
+  const Rect bounds = node.bounds;
+
   const vec2 mid = node.bounds.center();
   const auto begin = points_.begin() + node.begin_point;
   const auto end = points_.begin() + node.end_point;
@@ -97,9 +110,6 @@ void FlatQuadTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
   const auto xmid2 = std::partition(ymid, end, [&mid](const vec2& point) {
     return point.x < mid.x;
   });
-  const uint32_t first_child = static_cast<uint32_t>(nodes_.size());
-  node.first_child = first_child;
-  const Rect bounds = node.bounds;
 
   const uint32_t part_begin = node.begin_point;
   const uint32_t part_lower = part_begin + static_cast<uint32_t>(std::distance(begin, xmid1));
