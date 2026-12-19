@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstddef>
+#include <inplace_vector>
 #include <limits>
 #include <ranges>
 
@@ -54,6 +55,7 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
 
     const QuadNode& node = nodes_[current.index];
     if (node.first_child) {
+      std::inplace_vector<Pending, 4> viable_children;
       for (uint32_t index : std::views::iota(node.first_child, node.first_child + 4)) {
         const QuadNode& child = nodes_[index];
         if (child.end_point - child.begin_point == 0) {
@@ -66,8 +68,14 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
         if (heap.full() && min_distance_sq > heap.top_priority()) {
           continue;
         }
-        pending.emplace_back(index, min_distance_sq);
+        viable_children.emplace_back(index, min_distance_sq);
       }
+      // Order to place nearer cells at the back of the queue to process approximately in
+      // the order closest to the target.
+      std::ranges::sort(viable_children, [](const Pending& a, const Pending& b) {
+        return a.min_distance_sq > b.min_distance_sq;
+      });
+      pending.append_range(viable_children);
       continue;
     }
     for (uint32_t index = node.begin_point; index < node.end_point; ++index) {
