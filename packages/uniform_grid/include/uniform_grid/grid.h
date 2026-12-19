@@ -35,7 +35,6 @@ struct Grid final {
 
   /// @return Collects the nearest vec2 points that intersect the `target`. Results are not guaranteed to
   /// be in nearest order.
-  /// @return Generator which yields the nearest `limit` vec2 within `target`.
   [[nodiscard]] std::size_t find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept;
 
  private:
