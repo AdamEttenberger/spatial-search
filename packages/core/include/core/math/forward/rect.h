@@ -47,7 +47,7 @@ struct Rect final {
 
   [[nodiscard]] constexpr std::optional<Rect> intersection(const Rect& rhs) const noexcept;
 
-  [[nodiscard]] constexpr void expandToInclude(const vec2& v) noexcept;
+  constexpr void expandToInclude(const vec2& v) noexcept;
 };
 
 static_assert(std::is_trivially_copyable_v<Rect>,
