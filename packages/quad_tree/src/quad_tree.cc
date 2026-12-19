@@ -19,14 +19,10 @@ constexpr uint32_t MAX_DEPTH = 16;
 } // namespace
 
 FlatQuadTree::FlatQuadTree(std::span<const vec2> values) noexcept
-    : points_(std::from_range, values) {
+    : points_(values.begin(), values.end()) {
   assert(values.size() < std::numeric_limits<uint32_t>::max());
-  Rect bounds;
-  for (const vec2& p : values) {
-    bounds.expandToInclude(p);
-  }
   nodes_.emplace_back(
-    /*bounds=*/bounds,
+    /*bounds=*/Rect::boundingRect(points_),
     /*first_child=*/0,
     /*begin_point=*/0,
     /*end_point=*/static_cast<uint32_t>(points_.size()));

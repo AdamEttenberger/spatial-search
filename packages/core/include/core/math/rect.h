@@ -12,6 +12,18 @@
 
 namespace core {
 
+// static
+inline constexpr Rect Rect::boundingRect(std::span<const vec2> points) noexcept {
+  Rect bounds;
+  if (!points.empty()) {
+    bounds = {points[0].x, points[0].y, points[0].x, points[0].y};
+    for (const vec2& p : points.subspan(1)) {
+      bounds.expandToInclude(p);
+    }
+  }
+  return bounds;
+}
+
 inline constexpr bool Rect::empty() const noexcept { return xmin == xmax && ymin == ymax; }
 inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
 inline constexpr Rect Rect::normalized() const noexcept {

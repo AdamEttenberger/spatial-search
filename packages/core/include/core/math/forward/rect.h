@@ -18,6 +18,8 @@ struct Rect final {
   Scalar xmax{};
   Scalar ymax{};
 
+  [[nodiscard]] static constexpr Rect boundingRect(std::span<const vec2> points) noexcept;
+
   [[nodiscard]] constexpr bool empty() const noexcept;
   [[nodiscard]] constexpr bool is_normalized() const noexcept;
   [[nodiscard]] constexpr Rect normalized() const noexcept;
