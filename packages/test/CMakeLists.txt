@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 4.5)
-project(algorithm_test
+project(algorithm_unit_tests
   LANGUAGES CXX
   VERSION 0.0.1
 )
 
 add_executable("${PROJECT_NAME}")
 set_target_properties("${PROJECT_NAME}" PROPERTIES
-    OUTPUT_NAME "test"
+    OUTPUT_NAME "unit_tests"
 )
 
 target_link_libraries("${PROJECT_NAME}"
