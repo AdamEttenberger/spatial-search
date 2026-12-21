@@ -46,5 +46,5 @@ TEST(UniformGridTest, QuerySinglePointAtOrigin) {
   };
   const std::size_t found = grid.find_nearest_points(target, results);
   EXPECT_EQ(found, 1);
-  EXPECT_EQ(results[0], vec2{});
+  EXPECT_EQ(results[0], (vec2{}));
 }

@@ -12,10 +12,12 @@ std::size_t find_nearest_points(std::span<const vec2> points, const Circle& targ
   if (output.empty()) {
     return 0;
   }
+
   core::Heap<vec2> heap(output.size());
+  const Scalar radius_squared = target.radius_squared();
   for (const vec2& point : points) {
     const Scalar distance_sq = target.origin.distance_squared(point);
-    if (distance_sq > target.radius_squared()) {
+    if (distance_sq > radius_squared) {
       continue;
     }
     heap.add(point, distance_sq);

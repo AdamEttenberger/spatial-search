@@ -21,7 +21,7 @@ Grid::Grid(std::span<const vec2> values) noexcept
   const Scalar width = area_.width();
   const Scalar height = area_.height();
   cellsize_ = std::max(width, height) / kMaxCellsInAxis;
-  if (!cellsize_) {
+  if (cellsize_ == 0.0_scalar) {
     columns_ = 1uz;
     rows_ = 1uz;
   } else {
@@ -61,7 +61,7 @@ Grid::Grid(std::span<const vec2> values) noexcept
 }
 
 std::size_t Grid::cell_x(Scalar value) const noexcept {
-  if (!cellsize_ || value <= area_.xmin) {
+  if (cellsize_ == 0.0_scalar || value <= area_.xmin) {
     return 0;
   }
   if (value >= area_.xmax) {
@@ -70,7 +70,7 @@ std::size_t Grid::cell_x(Scalar value) const noexcept {
   return static_cast<std::size_t>(std::floor((value - area_.xmin) / cellsize_));
 }
 std::size_t Grid::cell_y(Scalar value) const noexcept {
-  if (!cellsize_ || value <= area_.ymin) {
+  if (cellsize_ == 0.0_scalar || value <= area_.ymin) {
     return 0;
   }
   if (value >= area_.ymax) {
@@ -105,6 +105,8 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
   const std::size_t bottom_distance = target_cell.y - ymin;
   const std::size_t top_distance = ymax - target_cell.y;
   const std::size_t max_rings = std::max({left_distance, right_distance, bottom_distance, top_distance});
+
+  const Scalar radius_squared = target.radius_squared();
 
   const auto impl = [&]() -> std::generator<const GridCell&> {
     co_yield target_cell;
@@ -154,7 +156,7 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
       continue;
     }
     const Scalar min_distance_to_cell = cell.bounds.clamp(target.origin).distance_squared(target.origin);
-    if (min_distance_to_cell > target.radius_squared()) {
+    if (min_distance_to_cell > radius_squared) {
       continue;
     }
     co_yield {cell, min_distance_to_cell};
@@ -167,13 +169,14 @@ std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> outp
   }
 
   Heap<vec2> heap(output.size());
+  const Scalar radius_squared = target.radius_squared();
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
     if (heap.full() && min_distance_to_cell > heap.top_priority()) {
       continue;
     }
     for (const vec2& point : cell.points) {
       const Scalar distance_sq = target.origin.distance_squared(point);
-      if (distance_sq > target.radius_squared()) {
+      if (distance_sq > radius_squared) {
         continue;
       }
       heap.add(point, distance_sq);
