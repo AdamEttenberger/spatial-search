@@ -41,8 +41,12 @@ Grid::Grid(std::span<const vec2> values) noexcept
     for (const auto& [index, count] : counts | std::views::enumerate) {
       const std::size_t x = index % columns_;
       const std::size_t y = index / columns_;
-      const vec2 origin = area_.min() + (vec2::make(x, y) * cellsize_);
-      const Rect cell_bounds{origin.x, origin.y, origin.x + cellsize_, origin.y + cellsize_};
+      const Rect cell_bounds{
+        std::fma(static_cast<Scalar>(x), cellsize_, area_.xmin),
+        std::fma(static_cast<Scalar>(y), cellsize_, area_.ymin),
+        std::fma(static_cast<Scalar>(x + 1), cellsize_, area_.xmin),
+        std::fma(static_cast<Scalar>(y + 1), cellsize_, area_.ymin),
+      };
       cells_.emplace_back(std::span{cell_begin, count}, cell_bounds, x, y);
       cell_begin += count;
     }
