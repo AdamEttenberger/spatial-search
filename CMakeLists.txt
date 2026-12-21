@@ -4,13 +4,17 @@ project(spatial_search
   VERSION 0.0.1
 )
 
+enable_testing()
+
 include(GNUInstallDirs)
+include(GoogleTest)
 
 # Include CMake generators and utilities
 include("${CMAKE_SOURCE_DIR}/cmake/algorithms.cc.cmake")
 
 # Include third-party dependencies
 include("${CMAKE_SOURCE_DIR}/cmake/third_party/google_benchmark.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/third_party/google_test.cmake")
 
 # Project compilation rules
 set(CMAKE_CXX_STANDARD 26)
@@ -48,3 +52,4 @@ add_subdirectory("packages/uniform_grid")
 
 # Must be last to ensure all packages have been registered via `register_algorithms`
 add_subdirectory("packages/benchmark")
+add_subdirectory("packages/test")

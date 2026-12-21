@@ -21,6 +21,7 @@ Collection of C++ spatial query algorithms.
 | Project Name      | Reason      |
 | ----------------- | ----------- |
 | Google Benchmark  | For measuring relative algorithm performance, and producing JSON files used to generate graphs. |
+| Google Test       | For testing algorithm edge cases. |
 
 ## Recommended IDE Setup
 
