@@ -58,18 +58,18 @@ out/install/release/bin/benchmark.exe
 
 ## Setup Time
 
-<details><summary>[Windows] */BM_Setup</summary><ul>
-<li><details><summary>[Windows] */BM_Setup/100K</summary>
+<details><summary>Windows</summary><ul>
+<li><details><summary>*/BM_Setup/100K</summary>
 
 ![100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Setup-100K.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Setup/1M</summary>
+<li><details><summary>*/BM_Setup/1M</summary>
 
 ![1M points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Setup-1M.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Setup/10M</summary>
+<li><details><summary>*/BM_Setup/10M</summary>
 
 ![10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Setup-10M.png)
 
@@ -78,18 +78,18 @@ out/install/release/bin/benchmark.exe
 
 <!-- -->
 
-<details><summary>[Linux] */BM_Setup</summary><ul>
-<li><details><summary>[Windows] */BM_Setup/100K</summary>
+<details><summary>Linux</summary><ul>
+<li><details><summary>*/BM_Setup/100K</summary>
 
 ![100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Setup-100K.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Setup/1M</summary>
+<li><details><summary>*/BM_Setup/1M</summary>
 
 ![1M points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Setup-1M.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Setup/10M</summary>
+<li><details><summary>*/BM_Setup/10M</summary>
 
 ![10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Setup-10M.png)
 
@@ -98,18 +98,18 @@ out/install/release/bin/benchmark.exe
 
 ## Query Time
 
-<details><summary>[Windows] */BM_Query</summary><ul>
-<li><details><summary>[Windows] */BM_Query/100K</summary>
+<details><summary>Windows</summary><ul>
+<li><details><summary>*/BM_Query/100K</summary>
 
 ![100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Query-100K.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Query/1M</summary>
+<li><details><summary>*/BM_Query/1M</summary>
 
 ![1M points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Query-1M.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Query/10M</summary>
+<li><details><summary>*/BM_Query/10M</summary>
 
 ![10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-win-release/BM_Query-10M.png)
 
@@ -118,18 +118,18 @@ out/install/release/bin/benchmark.exe
 
 <!-- -->
 
-<details><summary>[Linux] */BM_Query</summary><ul>
-<li><details><summary>[Windows] */BM_Query/100K</summary>
+<details><summary>Linux</summary><ul>
+<li><details><summary>*/BM_Query/100K</summary>
 
 ![100K points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Query-100K.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Query/1M</summary>
+<li><details><summary>*/BM_Query/1M</summary>
 
 ![1M points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Query-1M.png)
 
 </details></li>
-<li><details><summary>[Windows] */BM_Query/10M</summary>
+<li><details><summary>*/BM_Query/10M</summary>
 
 ![10M points](https://AdamEttenberger.github.io/spatial-search/benchmark-linux-clang-release/BM_Query-10M.png)
 
