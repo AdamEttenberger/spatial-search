@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <concepts>
 #include <numbers>
 #include <type_traits>
@@ -21,5 +22,30 @@ constexpr Scalar PI = std::numbers::pi_v<Scalar>;
 constexpr Scalar TAU = PI * 2.0_scalar;
 
 } // namespace constants
+
+template <FloatingPoint T>
+constexpr bool approx_equal(T a, T b, T epsilon = 1e-10) {
+  return !std::isnan(a) && !std::isnan(b) && std::abs(a - b) <= epsilon;
+}
+
+template <FloatingPoint T>
+constexpr bool approx_less(T a, T b, T epsilon = 1e-10) {
+  return !std::isnan(a) && !std::isnan(b) && (b - a) > epsilon;
+}
+
+template <FloatingPoint T>
+constexpr bool approx_less_equal(T a, T b, T epsilon = 1e-10) {
+  return !std::isnan(a) && !std::isnan(b) && (a - b) <= epsilon;
+}
+
+template <FloatingPoint T>
+constexpr bool approx_greater(T a, T b, T epsilon = 1e-10) {
+  return !std::isnan(a) && !std::isnan(b) && (a - b) > epsilon;
+}
+
+template <FloatingPoint T>
+constexpr bool approx_greater_equal(T a, T b, T epsilon = 1e-10) {
+  return !std::isnan(a) && !std::isnan(b) && (b - a) <= epsilon;
+}
 
 } // namespace core

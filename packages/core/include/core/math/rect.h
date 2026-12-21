@@ -24,7 +24,9 @@ inline constexpr Rect Rect::boundingRect(std::span<const vec2> points) noexcept 
   return bounds;
 }
 
-inline constexpr bool Rect::empty() const noexcept { return xmin == xmax && ymin == ymax; }
+inline constexpr bool Rect::empty() const noexcept {
+  return core::approx_equal(xmin, xmax) && core::approx_equal(ymin, ymax);
+}
 inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
 inline constexpr Rect Rect::normalized() const noexcept {
   return is_normalized() ? (*this)
@@ -54,13 +56,19 @@ inline constexpr vec2 Rect::clamp_edge(vec2 v) const noexcept {
 }
 
 inline constexpr bool Rect::contains(vec2 v) const noexcept {
-  return v.x >= xmin && v.x <= xmax && v.y >= ymin && v.y <= ymax;
+  return core::approx_greater_equal(v.x, xmin)
+         && core::approx_less_equal(v.x, xmax)
+         && core::approx_greater_equal(v.y, ymin)
+         && core::approx_less_equal(v.y, ymax);
 }
 inline constexpr bool Rect::intersects(const Rect& rhs) const noexcept {
-  return xmin <= rhs.xmax && xmax >= rhs.xmin && ymin <= rhs.ymax && ymax >= rhs.ymin;
+  return core::approx_less_equal(xmin, rhs.xmax)
+         && core::approx_greater_equal(xmax, rhs.xmin)
+         && core::approx_less_equal(ymin, rhs.ymax)
+         && core::approx_greater_equal(ymax, rhs.ymin);
 }
 inline constexpr bool Rect::intersects(const Circle& circle) const noexcept {
-  return clamp(circle.origin).distance_squared(circle.origin) <= circle.radius_squared();
+  return core::approx_less_equal(clamp(circle.origin).distance_squared(circle.origin), circle.radius_squared());
 }
 
 inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const noexcept {

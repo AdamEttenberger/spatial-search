@@ -42,7 +42,7 @@ inline constexpr vec2 Circle::clamp_edge(vec2 v) const noexcept {
 inline constexpr bool Circle::intersects(const Rect& rhs) const noexcept { return rhs.intersects(*this); }
 inline constexpr bool Circle::intersects(const Circle& rhs) const noexcept {
   const auto radius_sum = radius + rhs.radius;
-  return origin.distance_squared(rhs.origin) <= (radius_sum * radius_sum);
+  return core::approx_less_equal(origin.distance_squared(rhs.origin), (radius_sum * radius_sum));
 }
 
 } // namespace core

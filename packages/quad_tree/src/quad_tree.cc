@@ -49,7 +49,7 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     const Pending current = pending.back();
     pending.pop_back();
 
-    if (heap.full() && current.min_distance_sq > heap.top_priority()) {
+    if (heap.full() && core::approx_greater(current.min_distance_sq, *heap.top_priority())) {
       continue;
     }
 
@@ -63,10 +63,10 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
           continue;
         }
         const Scalar min_distance_sq = child.bounds.clamp(target.origin).distance_squared(target.origin);
-        if (min_distance_sq > radius_squared) {
+        if (core::approx_greater(min_distance_sq, radius_squared)) {
           continue;
         }
-        if (heap.full() && min_distance_sq > heap.top_priority()) {
+        if (heap.full() && core::approx_greater(min_distance_sq, *heap.top_priority())) {
           continue;
         }
         viable_children.emplace_back(index, min_distance_sq);
@@ -82,7 +82,7 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     for (uint32_t index = node.begin_point; index < node.end_point; ++index) {
       const vec2& point = points_[index];
       const Scalar distance_sq = target.origin.distance_squared(point);
-      if (distance_sq > radius_squared) {
+      if (core::approx_greater(distance_sq, radius_squared)) {
         continue;
       }
       heap.add(point, distance_sq);

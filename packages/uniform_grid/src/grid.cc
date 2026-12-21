@@ -25,8 +25,8 @@ Grid::Grid(std::span<const vec2> values) noexcept
     columns_ = 1uz;
     rows_ = 1uz;
   } else {
-    columns_ = std::max(1uz, static_cast<std::size_t>(std::ceil(width / cellsize_)));
-    rows_ = std::max(1uz, static_cast<std::size_t>(std::ceil(height / cellsize_)));
+    columns_ = std::clamp(static_cast<std::size_t>(std::ceil(width / cellsize_)), 1uz, kMaxCellsInAxis);
+    rows_ = std::clamp(static_cast<std::size_t>(std::ceil(height / cellsize_)), 1uz, kMaxCellsInAxis);
   }
   const std::size_t gridsize = columns_ * rows_;
   cells_.reserve(gridsize);
@@ -160,7 +160,7 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
       continue;
     }
     const Scalar min_distance_to_cell = cell.bounds.clamp(target.origin).distance_squared(target.origin);
-    if (min_distance_to_cell > radius_squared) {
+    if (core::approx_greater(min_distance_to_cell, radius_squared)) {
       continue;
     }
     co_yield {cell, min_distance_to_cell};
@@ -175,12 +175,12 @@ std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> outp
   Heap<vec2> heap(output.size());
   const Scalar radius_squared = target.radius_squared();
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
-    if (heap.full() && min_distance_to_cell > heap.top_priority()) {
+    if (heap.full() && core::approx_greater(min_distance_to_cell, *heap.top_priority())) {
       continue;
     }
     for (const vec2& point : cell.points) {
       const Scalar distance_sq = target.origin.distance_squared(point);
-      if (distance_sq > radius_squared) {
+      if (core::approx_greater(distance_sq, radius_squared)) {
         continue;
       }
       heap.add(point, distance_sq);

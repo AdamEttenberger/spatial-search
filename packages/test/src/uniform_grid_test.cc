@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 #include <uniform_grid/grid.h>
@@ -47,4 +48,24 @@ TEST(UniformGridTest, QuerySinglePointAtOrigin) {
   const std::size_t found = grid.find_nearest_points(target, results);
   EXPECT_EQ(found, 1);
   EXPECT_EQ(results[0], (vec2{}));
+}
+
+TEST(UniformGridTest, QueryPointAtTargetEdgeWithPrecisionError) {
+  const vec2 expected{51.0_scalar, 0.0_scalar};
+  std::vector<vec2> points = {
+    vec2{},
+    vec2{68.0_scalar, 0.0_scalar},
+    expected,
+  };
+  uniform_grid::Grid grid(points);
+  Circle target = {
+    .origin = vec2{50.0_scalar, 0.0_scalar},
+    .radius = 1.0_scalar,
+  };
+  std::array<vec2, 1> results = {
+    {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
+  };
+  const std::size_t found = grid.find_nearest_points(target, results);
+  EXPECT_EQ(found, 1);
+  EXPECT_EQ(results[0], expected);
 }
