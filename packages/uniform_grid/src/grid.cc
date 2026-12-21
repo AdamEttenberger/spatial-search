@@ -67,7 +67,7 @@ std::size_t Grid::cell_x(Scalar value) const noexcept {
   if (value >= area_.xmax) {
     return columns_ - 1;
   }
-  return static_cast<std::size_t>(std::floor((value - area_.xmin) / cellsize_));
+  return std::clamp(static_cast<std::size_t>(std::floor((value - area_.xmin) / cellsize_)), 0uz, columns_ - 1uz);
 }
 std::size_t Grid::cell_y(Scalar value) const noexcept {
   if (cellsize_ == 0.0_scalar || value <= area_.ymin) {
@@ -76,7 +76,7 @@ std::size_t Grid::cell_y(Scalar value) const noexcept {
   if (value >= area_.ymax) {
     return rows_ - 1;
   }
-  return static_cast<std::size_t>(std::floor((value - area_.ymin) / cellsize_));
+  return std::clamp(static_cast<std::size_t>(std::floor((value - area_.ymin) / cellsize_)), 0uz, rows_ - 1uz);
 }
 std::size_t Grid::cell_index(std::size_t x, std::size_t y) const noexcept { return x + (y * columns_); }
 std::size_t Grid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }
