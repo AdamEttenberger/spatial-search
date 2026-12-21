@@ -1,6 +1,12 @@
 #include <gtest/gtest.h>
 
+#include <array>
+#include <cstddef>
+#include <vector>
+
 #include <uniform_grid/grid.h>
+
+#include <core/math.h>
 
 TEST(UniformGridDeathTest, NoPoints) {
   EXPECT_EXIT(
@@ -12,4 +18,33 @@ TEST(UniformGridDeathTest, NoPoints) {
     ::testing::ExitedWithCode(0),
     ".*" // Matches any stderr output
   );
+}
+
+TEST(UniformGridTest, QueryNoPoints) {
+  std::vector<vec2> points;
+  uniform_grid::Grid grid(points);
+  Circle target = {
+    .origin = vec2{},
+    .radius = 0.0_scalar,
+  };
+  std::array<vec2, 1> results = {
+    {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
+  };
+  const std::size_t found = grid.find_nearest_points(target, results);
+  EXPECT_EQ(found, 0);
+}
+
+TEST(UniformGridTest, QuerySinglePointAtOrigin) {
+  std::vector<vec2> points = {vec2{}};
+  uniform_grid::Grid grid(points);
+  Circle target = {
+    .origin = vec2{},
+    .radius = 0.0_scalar,
+  };
+  std::array<vec2, 1> results = {
+    {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
+  };
+  const std::size_t found = grid.find_nearest_points(target, results);
+  EXPECT_EQ(found, 1);
+  EXPECT_EQ(results[0], vec2{});
 }

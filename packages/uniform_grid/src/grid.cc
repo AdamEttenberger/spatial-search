@@ -21,9 +21,13 @@ Grid::Grid(std::span<const vec2> values) noexcept
   const Scalar width = area_.width();
   const Scalar height = area_.height();
   cellsize_ = std::max(width, height) / kMaxCellsInAxis;
-  inverse_cellsize_ = 1.0_scalar / cellsize_;
-  columns_ = static_cast<std::size_t>(std::floor(width * inverse_cellsize_)) + 1;
-  rows_ = static_cast<std::size_t>(std::floor(height * inverse_cellsize_)) + 1;
+  if (!cellsize_) {
+    columns_ = 1uz;
+    rows_ = 1uz;
+  } else {
+    columns_ = std::max(1uz, static_cast<std::size_t>(std::ceil(width / cellsize_)));
+    rows_ = std::max(1uz, static_cast<std::size_t>(std::ceil(height / cellsize_)));
+  }
   const std::size_t gridsize = columns_ * rows_;
   cells_.reserve(gridsize);
 
@@ -57,12 +61,22 @@ Grid::Grid(std::span<const vec2> values) noexcept
 }
 
 std::size_t Grid::cell_x(Scalar value) const noexcept {
-  return static_cast<std::size_t>(
-    std::floor((std::clamp(value, area_.xmin, area_.xmax) - area_.xmin) * inverse_cellsize_));
+  if (!cellsize_ || value <= area_.xmin) {
+    return 0;
+  }
+  if (value >= area_.xmax) {
+    return columns_ - 1;
+  }
+  return static_cast<std::size_t>(std::floor((value - area_.xmin) / cellsize_));
 }
 std::size_t Grid::cell_y(Scalar value) const noexcept {
-  return static_cast<std::size_t>(
-    std::floor((std::clamp(value, area_.ymin, area_.ymax) - area_.ymin) * inverse_cellsize_));
+  if (!cellsize_ || value <= area_.ymin) {
+    return 0;
+  }
+  if (value >= area_.ymax) {
+    return rows_ - 1;
+  }
+  return static_cast<std::size_t>(std::floor((value - area_.ymin) / cellsize_));
 }
 std::size_t Grid::cell_index(std::size_t x, std::size_t y) const noexcept { return x + (y * columns_); }
 std::size_t Grid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }

@@ -22,4 +22,6 @@ target_sources("${PROJECT_NAME}"
 
 target_link_algorithms("${PROJECT_NAME}")
 install(TARGETS "${PROJECT_NAME}")
-gtest_discover_tests("${PROJECT_NAME}")
+gtest_discover_tests("${PROJECT_NAME}"
+  DISCOVERY_MODE PRE_TEST
+)

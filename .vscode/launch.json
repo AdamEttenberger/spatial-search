@@ -14,6 +14,17 @@
       "cwd": "${workspaceFolder}/out/install/debug/bin/",
       "environment": [],
       "console": "internalConsole"
+    },
+    {
+      "name": "[Debug] unit_tests.exe",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "unit_tests.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}/out/install/debug/bin/",
+      "environment": [],
+      "console": "internalConsole"
     }
   ]
 }

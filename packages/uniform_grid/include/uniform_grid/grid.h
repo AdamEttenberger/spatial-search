@@ -59,7 +59,6 @@ struct Grid final {
 
   Rect area_{};
   Scalar cellsize_{};
-  Scalar inverse_cellsize_{};
   std::size_t columns_{};
   std::size_t rows_{};
 };
