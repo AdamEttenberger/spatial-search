@@ -4,8 +4,8 @@ Collection of C++ spatial query algorithms.
 
 ## Packages
 
-| Libraries     | Description |
-| ------------- | ----------- |
+| Libraries       | Description |
+| --------------- | ----------- |
 | `core`          | Common data structures, math and geometry types, and other utilities. |
 | `api`           | API bindings for `benchmark` to run algorithms interchangeably via Liskov Substitution Principle. |
 | `brute_force`   | Brute force algorithm which considers all points. |
@@ -13,16 +13,17 @@ Collection of C++ spatial query algorithms.
 | `quad_tree`     | Groups points into cells which subdivide once they contain more points than their capacity, up-to a maximum depth . |
 | `uniform_grid`  | Groups points into equally sized grid cells. |
 
-| Executables   | Description |
-| ------------- | ----------- |
-| `benchmark`     | Builds and links all of the libraries above to compare relative performance via `google/benchmark`. |
+| Executables     | Description |
+| --------------- | ----------- |
+| `benchmark`     | Builds and links all of the libraries above to compare relative performance via [google/benchmark](https://github.com/google/benchmark). |
+| `test`          | Builds and links all of the libraries above to run unit tests via [google/googletest](https://github.com/google/googletest). |
 
 ## Third-Party Dependencies
 
-| Project Name      | Reason      |
-| ----------------- | ----------- |
-| Google Benchmark  | For measuring relative algorithm performance, and producing JSON files used to generate graphs. |
-| Google Test       | For testing algorithm edge cases. |
+| Project Name                                            | Reason |
+| ------------------------------------------------------- | ------ |
+| [Google Benchmark](https://github.com/google/benchmark) | For measuring relative algorithm performance, and producing JSON files used to generate graphs. |
+| [Google Test](https://github.com/google/googletest)     | For testing algorithm edge cases. |
 
 ## Recommended IDE Setup
 
@@ -53,9 +54,30 @@ out/install/release/bin/benchmark.exe
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/build-architecture-light.png">
-  <img alt="UML Build Architecture Diagram" src="docs/images/build-architecture-dark.png">
+  <img alt="UML Build Architecture Diagram" width="800" src="docs/images/build-architecture-dark.png">
 </picture>
 
+## CI Pipeline
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/ci-pipeline-light.png">
+  <img alt="CI Pipeline Diagram" width="800" src="docs/images/ci-pipeline-dark.png">
+</picture>
+
+When executed, the CI Pipeline:
+
+* Builds the CMake project.
+* Runs the benchmark suite and archives the results.
+
+Upon successfully building and running the benchmark suite:
+
+* Collects the benchmark results for the current run.
+* Collets the rolling benchmark history from GitHub Pages.
+* Normalizes the artifact results and merges them into the rolling history.
+* Generates performance graphs.
+* Publishes the benchmark results and graphs to GitHub Pages.
+
+# Results
 
 ## Setup Time
 
