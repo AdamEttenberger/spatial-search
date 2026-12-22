@@ -9,6 +9,7 @@ Collection of C++ spatial query algorithms.
 | `core`          | Common data structures, math and geometry types, and other utilities. |
 | `api`           | API bindings for `benchmark` to run algorithms interchangeably via Liskov Substitution Principle. |
 | `brute_force`   | Brute force algorithm which considers all points. |
+| `kd_tree`       | Binary space partition where nodes are grouped into "lower" and "upper" regions using the median axis value, alternating the partitioning axis with tree depth. |
 | `quad_tree`     | Groups points into cells which subdivide once they contain more points than their capacity, up-to a maximum depth . |
 | `uniform_grid`  | Groups points into equally sized grid cells. |
 
