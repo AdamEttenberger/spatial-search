@@ -25,6 +25,8 @@ struct vec2 final {
 
   [[nodiscard]] constexpr vec2 operator+(const vec2& rhs) const noexcept;
   [[nodiscard]] constexpr vec2 operator-(const vec2& rhs) const noexcept;
+  [[nodiscard]] constexpr vec2 operator*(const vec2& rhs) const noexcept;
+  [[nodiscard]] constexpr vec2 operator/(const vec2& rhs) const noexcept;
   [[nodiscard]] constexpr vec2 operator*(Scalar scalar) const noexcept;
   [[nodiscard]] constexpr vec2 operator/(Scalar scalar) const noexcept;
 

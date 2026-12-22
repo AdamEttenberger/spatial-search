@@ -32,6 +32,8 @@ inline constexpr bool vec2::operator==(const vec2&) const noexcept = default;
 
 inline constexpr vec2 vec2::operator+(const vec2& rhs) const noexcept { return vec2{x + rhs.x, y + rhs.y}; }
 inline constexpr vec2 vec2::operator-(const vec2& rhs) const noexcept { return vec2{x - rhs.x, y - rhs.y}; }
+inline constexpr vec2 vec2::operator*(const vec2& rhs) const noexcept { return vec2{x * rhs.x, y * rhs.y}; }
+inline constexpr vec2 vec2::operator/(const vec2& rhs) const noexcept { return vec2{x / rhs.x, y / rhs.y}; }
 inline constexpr vec2 vec2::operator*(Scalar scalar) const noexcept { return vec2{x * scalar, y * scalar}; }
 inline constexpr vec2 vec2::operator/(Scalar scalar) const noexcept { return vec2{x / scalar, y / scalar}; }
 
