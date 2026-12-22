@@ -44,14 +44,14 @@ std::size_t FlatKDTree::find_nearest_points(const Circle& target, std::span<vec2
     Scalar min_distance_sq{};
   };
 
-  Heap<vec2> heap(output.size());
+  SpanHeap heap(output);
   std::vector<Pending> pending = {{0, 0.0_scalar}};
   const Scalar radius_squared = target.radius_squared();
   while (!pending.empty()) {
     const Pending current = pending.back();
     pending.pop_back();
 
-    if (heap.full() && core::approx_greater(current.min_distance_sq, *heap.top_priority())) {
+    if (heap.full() && core::approx_greater(current.min_distance_sq, heap.top_priority())) {
       continue;
     }
 
@@ -67,7 +67,7 @@ std::size_t FlatKDTree::find_nearest_points(const Circle& target, std::span<vec2
         if (core::approx_greater(min_distance_sq, radius_squared)) {
           continue;
         }
-        if (heap.full() && core::approx_greater(min_distance_sq, *heap.top_priority())) {
+        if (heap.full() && core::approx_greater(min_distance_sq, heap.top_priority())) {
           continue;
         }
         pending.emplace_back(index, min_distance_sq);
@@ -91,7 +91,7 @@ std::size_t FlatKDTree::find_nearest_points(const Circle& target, std::span<vec2
     }
   }
 
-  return heap.copy(output);
+  return heap.size();
 }
 
 Scalar FlatKDTree::find_median(std::span<vec2> points, std::size_t axis) noexcept {

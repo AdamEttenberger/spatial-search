@@ -172,10 +172,10 @@ std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> outp
     return 0;
   }
 
-  Heap<vec2> heap(output.size());
+  SpanHeap heap(output);
   const Scalar radius_squared = target.radius_squared();
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
-    if (heap.full() && core::approx_greater(min_distance_to_cell, *heap.top_priority())) {
+    if (heap.full() && core::approx_greater(min_distance_to_cell, heap.top_priority())) {
       continue;
     }
     for (const vec2& point : cell.points) {
@@ -186,7 +186,7 @@ std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> outp
       heap.add(point, distance_sq);
     }
   }
-  return heap.copy(output);
+  return heap.size();
 }
 
 } // namespace uniform_grid
