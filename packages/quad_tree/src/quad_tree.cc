@@ -55,8 +55,7 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
 
     const QuadNode& node = nodes_[current.index];
     if (node.first_child) {
-      std::vector<Pending> viable_children;
-      viable_children.reserve(4);
+      const std::size_t first_viable_child = pending.size();
       for (uint32_t index : std::views::iota(node.first_child, node.first_child + 4)) {
         const QuadNode& child = nodes_[index];
         if (child.begin_point == child.end_point) {
@@ -69,14 +68,17 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
         if (heap.full() && core::approx_greater(min_distance_sq, *heap.top_priority())) {
           continue;
         }
-        viable_children.emplace_back(index, min_distance_sq);
+        pending.emplace_back(index, min_distance_sq);
       }
       // Order to place nearer cells at the back of the queue to process approximately in
       // the order closest to the target.
-      std::ranges::sort(viable_children, [](const Pending& a, const Pending& b) {
-        return a.min_distance_sq > b.min_distance_sq;
-      });
-      pending.append_range(viable_children);
+      const std::size_t viable_child_count = pending.size() - first_viable_child;
+      if (viable_child_count > 1) {
+        std::ranges::sort(std::span(pending).subspan(first_viable_child, viable_child_count),
+                          [](const Pending& a, const Pending& b) {
+                            return a.min_distance_sq > b.min_distance_sq;
+                          });
+      }
       continue;
     }
     for (uint32_t index = node.begin_point; index < node.end_point; ++index) {
