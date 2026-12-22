@@ -4,6 +4,9 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Final
+
+MAX_HISTORY: Final[int] = 32
 
 # "benchmark-${{ matrix.preset }}": {
 #   "${{ AlgorithmName }}/${{ BenchmarkName }}/${{ TotalPoints }}": [
@@ -68,7 +71,7 @@ def parse_google_benchmark(platform: dict[str, list[dict]], data):
       "time_unit": item["time_unit"],
       "items_per_second": item.get("items_per_second"), # Not all tests export this
     })
-    del history[:max(0, len(history) - 100)]
+    del history[:max(0, len(history) - MAX_HISTORY)]
 
 
 def write_output(filename):
