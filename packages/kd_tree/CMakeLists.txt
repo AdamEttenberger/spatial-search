@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 4.5)
+project(kd_tree
+  LANGUAGES CXX
+  VERSION 0.0.1
+)
+
+add_library("${PROJECT_NAME}" STATIC)
+
+target_link_libraries("${PROJECT_NAME}"
+  PRIVATE
+    "api"
+)
+
+target_include_directories("${PROJECT_NAME}"
+  PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+target_sources("${PROJECT_NAME}"
+  PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/algorithm.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/kd_tree.cc"
+)
+
+register_algorithms("${PROJECT_NAME}" "register_${PROJECT_NAME}")
+install(TARGETS "${PROJECT_NAME}")
