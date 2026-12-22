@@ -82,14 +82,8 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
       }
       continue;
     }
-    for (uint32_t index = node.begin_point; index < node.end_point; ++index) {
-      const vec2& point = points_[index];
-      const Scalar distance_sq = target.origin.distance_squared(point);
-      if (core::approx_greater(distance_sq, radius_squared)) {
-        continue;
-      }
-      heap.add(point, distance_sq);
-    }
+    core::bulk_heap_points(heap, std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
+                           target.origin, radius_squared);
   }
   return heap.size();
 }

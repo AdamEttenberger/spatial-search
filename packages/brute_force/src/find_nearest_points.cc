@@ -5,6 +5,7 @@
 
 #include <core/math.h>
 #include <core/span_heap.h>
+#include <core/util.h>
 
 namespace brute_force {
 
@@ -15,13 +16,7 @@ std::size_t find_nearest_points(std::span<const vec2> points, const Circle& targ
 
   core::SpanHeap heap(output);
   const Scalar radius_squared = target.radius_squared();
-  for (const vec2& point : points) {
-    const Scalar distance_sq = target.origin.distance_squared(point);
-    if (core::approx_greater(distance_sq, radius_squared)) {
-      continue;
-    }
-    heap.add(point, distance_sq);
-  }
+  core::bulk_heap_points(heap, points, target.origin, radius_squared);
   return heap.size();
 }
 
