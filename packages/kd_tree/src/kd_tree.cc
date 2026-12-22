@@ -51,7 +51,7 @@ std::size_t FlatKDTree::find_nearest_points(const Circle& target, std::span<vec2
     const Pending current = pending.back();
     pending.pop_back();
 
-    if (heap.full() && core::approx_greater(current.min_distance_sq, heap.top_priority())) {
+    if (heap.should_prune_group(current.min_distance_sq)) {
       continue;
     }
 
@@ -67,7 +67,7 @@ std::size_t FlatKDTree::find_nearest_points(const Circle& target, std::span<vec2
         if (core::approx_greater(min_distance_sq, radius_squared)) {
           continue;
         }
-        if (heap.full() && core::approx_greater(min_distance_sq, heap.top_priority())) {
+        if (heap.should_prune_group(min_distance_sq)) {
           continue;
         }
         pending.emplace_back(index, min_distance_sq);

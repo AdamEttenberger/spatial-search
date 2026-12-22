@@ -26,6 +26,10 @@ struct SpanHeap final {
   /// @brief Only valid when `size() > 0`, returns the top priority element from the heap
   [[nodiscard]] P top_priority() const noexcept { return priorities_.front().priority; }
 
+  [[nodiscard]] bool should_prune_group(P min_priority) const noexcept {
+    return size() && full() && core::approx_greater(min_priority, top_priority());
+  }
+
   void add(T value, P priority) noexcept {
     if (size() < capacity()) {
       const uint32_t slot = static_cast<uint32_t>(size());

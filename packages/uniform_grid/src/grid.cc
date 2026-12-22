@@ -175,7 +175,7 @@ std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> outp
   SpanHeap heap(output);
   const Scalar radius_squared = target.radius_squared();
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
-    if (heap.full() && core::approx_greater(min_distance_to_cell, heap.top_priority())) {
+    if (heap.should_prune_group(min_distance_to_cell)) {
       continue;
     }
     core::bulk_heap_points(heap, cell.points, target.origin, radius_squared);
