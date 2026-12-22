@@ -12,7 +12,10 @@
 
 namespace core {
 
-template <typename T, typename P = Scalar, typename Comp = std::ranges::less>
+template <typename T>
+using DefaultSpanHeapComparer = std::conditional_t<FloatingPoint<T>, approx_comparer::less, std::ranges::less>;
+
+template <typename T, typename P = Scalar, typename Comp = DefaultSpanHeapComparer<P>>
   requires std::strict_weak_order<Comp, P, P>
 struct SpanHeap final {
   explicit SpanHeap(std::span<T> values) noexcept
@@ -27,10 +30,13 @@ struct SpanHeap final {
   [[nodiscard]] P top_priority() const noexcept { return priorities_.front().priority; }
 
   [[nodiscard]] bool should_prune_group(P min_priority) const noexcept {
-    return size() && full() && core::approx_greater(min_priority, top_priority());
+    return !capacity() || (full() && !Comp{}(min_priority, top_priority()));
   }
 
   void add(T value, P priority) noexcept {
+    if (!capacity()) {
+      return;
+    }
     if (size() < capacity()) {
       const uint32_t slot = static_cast<uint32_t>(size());
       values_[slot] = std::move(value);

@@ -48,4 +48,39 @@ constexpr bool approx_greater_equal(T a, T b, T epsilon = 1e-10) {
   return !std::isnan(a) && !std::isnan(b) && (b - a) <= epsilon;
 }
 
+namespace approx_comparer {
+
+struct equal final {
+  template <FloatingPoint T>
+  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
+    return approx_equal(a, b);
+  }
+};
+struct less final {
+  template <FloatingPoint T>
+  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
+    return approx_less(a, b);
+  }
+};
+struct less_equal final {
+  template <FloatingPoint T>
+  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
+    return approx_less_equal(a, b);
+  }
+};
+struct greater final {
+  template <FloatingPoint T>
+  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
+    return approx_greater(a, b);
+  }
+};
+struct greater_equal final {
+  template <FloatingPoint T>
+  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
+    return approx_greater_equal(a, b);
+  }
+};
+
+} // namespace approx_comparer
+
 } // namespace core
