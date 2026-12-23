@@ -31,7 +31,7 @@ struct Algorithm {
   /// This method is thread-safe since it reads immutable information.
   /// @param target The output buffer to fill.
   /// @param output_heap The custom heap to use.
-  virtual void query(const core::Circle& target, core::SpanHeap<core::vec2> output_heap) noexcept = 0;
+  virtual void query(const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) noexcept = 0;
 
   /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
   /// This method is _not_ thread-safe, writes to SpatialSearchBase::query_heap_.
@@ -68,7 +68,7 @@ struct SpatialSearchAlgorithm final : public Algorithm {
 
   void teardown() noexcept override { impl_.reset(); }
 
-  void query(const core::Circle& target, core::SpanHeap<core::vec2> output_heap) noexcept override {
+  void query(const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) noexcept override {
     return impl_->query(target, output_heap);
   }
 
