@@ -21,7 +21,7 @@ concept SpatialSearch = requires(T& t, std::span<const core::vec2> points, const
   { std::constructible_from<T, decltype((points))> };
   { std::is_destructible_v<T> };
   { !std::is_array_v<T> };
-  { t.name() } -> std::convertible_to<std::string_view>;
+  { T::algorithm_name() } -> std::convertible_to<std::string_view>;
   { t.query(target, output_heap) } -> std::same_as<void>;
   { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
   { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
@@ -33,8 +33,6 @@ namespace detail {
 template <typename T>
   requires std::same_as<T, std::remove_cvref_t<T>>
 struct SpatialSearchImplProbe : T {
-  static decltype(auto) call_algorithm_name() noexcept { return SpatialSearchImplProbe::algorithm_name(); }
-
   template <typename Self>
   static decltype(auto) call_query_impl(Self&& self, const core::Circle& target,
                                         core::SpanHeap<core::vec2>& output_heap) noexcept {
@@ -45,7 +43,6 @@ struct SpatialSearchImplProbe : T {
   static constexpr bool has_interface = requires(Self&& self, std::span<const core::vec2> points,
                                                  const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) {
     { std::constructible_from<Self, decltype((points))> };
-    { SpatialSearchImplProbe::algorithm_name() } -> std::convertible_to<std::string_view>;
     {
       std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<Self>(self), target, output_heap)
     } -> std::same_as<void>;
@@ -68,11 +65,6 @@ struct SpatialSearchBase {
   SpatialSearchBase(SpatialSearchBase&&) noexcept = default;
   SpatialSearchBase& operator=(SpatialSearchBase&&) noexcept = default;
   virtual ~SpatialSearchBase() noexcept = default;
-
-  template <SpatialSearchImpl Self>
-  [[nodiscard]] constexpr std::string_view name(this Self&&) noexcept {
-    return SpatialSearchImplProbe<Self>::call_algorithm_name();
-  }
 
   /// @brief Collects the nearest vec2 points that intersect the `target`.
   /// @param target The output buffer to fill.

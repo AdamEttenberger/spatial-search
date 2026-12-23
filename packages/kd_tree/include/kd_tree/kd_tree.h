@@ -23,11 +23,12 @@ struct KDNode final {
 };
 
 struct FlatKDTree : core::SpatialSearchBase {
+  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatKDTree"; }
+
   explicit FlatKDTree(std::span<const vec2> values) noexcept;
   ~FlatKDTree() noexcept override;
 
  protected:
-  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatKDTreeAlgorithm"; }
   void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:

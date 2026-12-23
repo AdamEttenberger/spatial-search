@@ -25,6 +25,20 @@ MAX_HISTORY: Final[int] = 32
 _result = None
 
 
+def TEMP_normalize_benchmark_name(name: str) -> str:
+  """Remove the trailing 'Algorithm' suffix from benchmark names."""
+  return name.replace("Algorithm/", "/", 1).removesuffix("Algorithm")
+
+
+def TEMP_normalize_cached_benchmark_names():
+  global _result
+  for platform in _result.values():
+    for name in list(platform):
+      normalized = TEMP_normalize_benchmark_name(name)
+      if normalized != name:
+        platform.setdefault(normalized, []).extend(platform.pop(name))
+
+
 def read_benchmark_file(filename):
   """Load the file previously published to GitHub Pages (it may not exist)."""
   global _result
@@ -35,6 +49,7 @@ def read_benchmark_file(filename):
     return
   with path.open(encoding="utf-8") as f:
     _result = json.load(f)
+  TEMP_normalize_cached_benchmark_names()
   print(f"Loaded existing Pages file: {path}")
 
 
@@ -54,6 +69,7 @@ def parse_google_benchmark(platform: dict[str, list[dict]], data):
   if data["context"].get("cpu_scaling_enabled"):
     return
   for item in data["benchmarks"]:
+    item["name"] = TEMP_normalize_benchmark_name(item["name"])
     history: dict[str, list[dict]] = platform.setdefault(item["name"], [])
     context = data.get("context")
     if context is None or not all(k in context for k in ("date", "num_cpus", "mhz_per_cpu")):

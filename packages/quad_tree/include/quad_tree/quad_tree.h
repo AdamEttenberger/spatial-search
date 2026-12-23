@@ -21,11 +21,12 @@ struct QuadNode final {
 };
 
 struct FlatQuadTree : core::SpatialSearchBase {
+  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatQuadTree"; }
+
   explicit FlatQuadTree(std::span<const vec2> values) noexcept;
   ~FlatQuadTree() noexcept override;
 
  protected:
-  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatQuadTreeAlgorithm"; }
   void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:

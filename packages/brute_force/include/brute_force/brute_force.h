@@ -10,11 +10,12 @@
 namespace brute_force {
 
 struct BruteForce : core::SpatialSearchBase {
+  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "BruteForce"; }
+
   explicit BruteForce(std::span<const vec2> values) noexcept;
   ~BruteForce() noexcept override;
 
  protected:
-  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "BruteForceAlgorithm"; }
   void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:

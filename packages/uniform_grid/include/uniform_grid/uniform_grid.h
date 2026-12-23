@@ -39,13 +39,14 @@ struct GridCell final {
 
 /// @brief Bounded uniform grid for a range of static points.
 struct UniformGrid : core::SpatialSearchBase {
+  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "UniformGrid"; }
+
   /// @brief Groups the provided points into gridcells.
   /// @param values Points to **copy** into the Grid.
   explicit UniformGrid(std::span<const vec2> values) noexcept;
   ~UniformGrid() noexcept override;
 
  protected:
-  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "UniformGridAlgorithm"; }
   void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:

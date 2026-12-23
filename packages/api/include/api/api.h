@@ -59,7 +59,7 @@ struct SpatialSearchAlgorithm final : public Algorithm {
 
   ~SpatialSearchAlgorithm() noexcept override = default;
 
-  constexpr std::string_view name() const noexcept override { return impl_->name(); }
+  constexpr std::string_view name() const noexcept override { return Impl::algorithm_name(); }
 
   void setup(std::span<const core::vec2> points) noexcept override { impl_.emplace(points); }
 
