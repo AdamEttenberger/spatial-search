@@ -16,16 +16,16 @@
 namespace core {
 
 template <typename T>
-concept SpatialSearch = requires(T& t, std::span<const core::vec2> points, const core::Circle& target,
-                                 core::SpanHeap<core::vec2>& output_heap, std::span<core::vec2> output_span) {
-  { std::constructible_from<T, decltype((points))> };
-  { std::is_destructible_v<T> };
-  { !std::is_array_v<T> };
-  { T::algorithm_name() } -> std::convertible_to<std::string_view>;
-  { t.query(target, output_heap) } -> std::same_as<void>;
-  { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
-  { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
-};
+concept SpatialSearch = std::constructible_from<T, std::span<const core::vec2>>
+                        && std::is_destructible_v<T>
+                        && !std::is_array_v<T>
+                        && requires(T& t, const core::Circle& target, core::SpanHeap<core::vec2>& output_heap,
+                                    std::span<core::vec2> output_span) {
+                             { T::algorithm_name() } -> std::convertible_to<std::string_view>;
+                             { t.query(target, output_heap) } -> std::same_as<void>;
+                             { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
+                             { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
+                           };
 
 namespace detail {
 
@@ -39,14 +39,15 @@ struct SpatialSearchImplProbe : T {
     return std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<Self>(self), target, output_heap);
   }
 
-  template <typename Self>
-  static constexpr bool has_interface = requires(Self&& self, std::span<const core::vec2> points,
-                                                 const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) {
-    { std::constructible_from<Self, decltype((points))> };
-    {
-      std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<Self>(self), target, output_heap)
-    } -> std::same_as<void>;
-  };
+  static constexpr bool has_interface_v =
+    std::constructible_from<T, std::span<const core::vec2>>
+    && std::is_destructible_v<T>
+    && !std::is_array_v<T>
+    && requires(T&& self, const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) {
+         {
+           std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<T>(self), target, output_heap)
+         } -> std::same_as<void>;
+       };
 };
 
 } // namespace detail
@@ -55,7 +56,7 @@ template <typename T>
 using SpatialSearchImplProbe = detail::SpatialSearchImplProbe<std::remove_cvref_t<T>>;
 
 template <typename Self>
-concept SpatialSearchImpl = SpatialSearchImplProbe<Self>::template has_interface<Self>;
+concept SpatialSearchImpl = SpatialSearchImplProbe<Self>::has_interface_v;
 
 struct SpatialSearchBase {
  public:
