@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <generator>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include <core/math.h>
@@ -13,16 +14,22 @@
 namespace uniform_grid {
 
 struct GridCell final {
-  GridCell(std::span<vec2> points, const Rect& bounds, std::size_t x, std::size_t y)
+  GridCell(std::span<vec2> points, const Rect& bounds, std::size_t x, std::size_t y) noexcept
       : points(points)
       , bounds(bounds)
       , x(x)
       , y(y) {}
   GridCell(const GridCell&) = delete;
   GridCell& operator=(const GridCell&) = delete;
-  GridCell(GridCell&&) = default;
-  GridCell& operator=(GridCell&&) = default;
-  ~GridCell() = default;
+  GridCell(GridCell&& other) noexcept { operator=(std::move(other)); }
+  GridCell& operator=(GridCell&& other) noexcept {
+    points = std::exchange(other.points, {});
+    bounds = std::exchange(other.bounds, {});
+    x = std::exchange(other.x, {});
+    y = std::exchange(other.y, {});
+    return *this;
+  }
+  ~GridCell() noexcept = default;
 
   std::span<vec2> points;
   Rect bounds;

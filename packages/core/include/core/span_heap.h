@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <ranges>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include <core/math.h>
@@ -26,8 +27,12 @@ struct SpanHeap final {
 
   SpanHeap(const SpanHeap&) = delete;
   SpanHeap& operator=(const SpanHeap&) = delete;
-  SpanHeap(SpanHeap&&) noexcept = default;
-  SpanHeap& operator=(SpanHeap&&) noexcept = default;
+  SpanHeap(SpanHeap&& other) noexcept { operator=(std::move(other)); }
+  SpanHeap& operator=(SpanHeap&& other) noexcept {
+    values_ = std::exchange(other.values_, {});
+    priorities_ = std::exchange(other.priorities_, {});
+    return *this;
+  }
 
   ~SpanHeap() noexcept {
     assert(!capacity());
