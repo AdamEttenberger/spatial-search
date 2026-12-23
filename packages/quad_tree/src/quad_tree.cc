@@ -31,11 +31,21 @@ FlatQuadTree::FlatQuadTree(std::span<const vec2> values) noexcept
   subdivide(0, 0);
 }
 
-const Rect& FlatQuadTree::bounds() const noexcept { return nodes_.front().bounds; }
+std::size_t FlatQuadTree::query_unordered(const Circle& target, std::span<vec2> output) const noexcept {
+  query_heap_.reset(output);
+  query_impl(query_heap_, target);
+  return query_heap_.release();
+}
 
-std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept {
-  if (output.empty() || !bounds().intersects(target)) {
-    return 0;
+std::size_t FlatQuadTree::query_ordered(const Circle& target, std::span<vec2> output) const noexcept {
+  query_heap_.reset(output);
+  query_impl(query_heap_, target);
+  return query_heap_.sort_and_release();
+}
+
+void FlatQuadTree::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept {
+  if (!heap.capacity() || !bounds().intersects(target)) {
+    return;
   }
 
   struct Pending final {
@@ -43,7 +53,6 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     Scalar min_distance_sq{};
   };
 
-  SpanHeap heap(output);
   std::vector<Pending> pending = {{0, 0.0_scalar}};
   const Scalar radius_squared = target.radius_squared();
   while (!pending.empty()) {
@@ -85,8 +94,9 @@ std::size_t FlatQuadTree::find_nearest_points(const Circle& target, std::span<ve
     core::bulk_heap_points(heap, std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
                            target.origin, radius_squared);
   }
-  return heap.size();
 }
+
+const Rect& FlatQuadTree::bounds() const noexcept { return nodes_.front().bounds; }
 
 void FlatQuadTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
   const QuadNode node = nodes_[node_index];

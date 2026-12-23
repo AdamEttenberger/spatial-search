@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <ranges>
 #include <span>
@@ -18,9 +20,21 @@ using DefaultSpanHeapComparer = std::conditional_t<FloatingPoint<T>, approx_comp
 template <typename T, typename P = Scalar, typename Comp = DefaultSpanHeapComparer<P>>
   requires std::strict_weak_order<Comp, P, P>
 struct SpanHeap final {
-  explicit SpanHeap(std::span<T> values) noexcept
-      : values_(values) {
-    priorities_.reserve(values.size());
+  SpanHeap() noexcept = default;
+
+  explicit SpanHeap(std::span<T> output) noexcept { reset(output); }
+
+  SpanHeap(const SpanHeap&) = delete;
+  SpanHeap& operator=(const SpanHeap&) = delete;
+  SpanHeap(SpanHeap&&) noexcept = default;
+  SpanHeap& operator=(SpanHeap&&) noexcept = default;
+
+  ~SpanHeap() noexcept {
+    assert(!capacity());
+    if (!capacity()) {
+      return;
+    }
+    static_cast<void>(release());
   }
 
   [[nodiscard]] std::size_t size() const noexcept { return priorities_.size(); }
@@ -31,6 +45,12 @@ struct SpanHeap final {
 
   [[nodiscard]] bool should_prune_group(P min_priority) const noexcept {
     return !capacity() || (full() && !Comp{}(min_priority, top_priority()));
+  }
+
+  void reset(std::span<T> output = {}) {
+    values_ = std::move(output);
+    priorities_.clear();
+    priorities_.reserve(values_.size());
   }
 
   void add(T value, P priority) noexcept {
@@ -51,6 +71,27 @@ struct SpanHeap final {
       evicted_node.priority = priority;
     }
     std::ranges::push_heap(priorities_, Comp{}, &Node::priority);
+  }
+
+  [[nodiscard]] std::size_t release() noexcept {
+    const std::size_t count = size();
+    reset();
+    return count;
+  }
+
+  [[nodiscard]] std::size_t sort_and_release() noexcept {
+    std::ranges::sort(priorities_, Comp{}, &Node::priority);
+    for (uint32_t index = 0; index < static_cast<uint32_t>(size()); ++index) {
+      uint32_t current = index;
+      while (priorities_[current].slot != index) {
+        const uint32_t next = priorities_[current].slot;
+        std::ranges::swap(values_[current], values_[next]);
+        priorities_[current].slot = current;
+        current = next;
+      }
+      priorities_[current].slot = current;
+    }
+    return release();
   }
 
  private:

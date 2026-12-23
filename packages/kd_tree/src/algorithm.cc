@@ -12,11 +12,11 @@ FlatKDTreeAlgorithm::~FlatKDTreeAlgorithm() = default;
 
 std::string_view FlatKDTreeAlgorithm::name() const { return "FlatKDTreeAlgorithm"; }
 
-void FlatKDTreeAlgorithm::setup(std::span<const vec2> points) { tree_.emplace(points); }
-void FlatKDTreeAlgorithm::teardown() { tree_.reset(); }
+void FlatKDTreeAlgorithm::setup(std::span<const vec2> points) { impl_.emplace(points); }
+void FlatKDTreeAlgorithm::teardown() { impl_.reset(); }
 
 std::size_t FlatKDTreeAlgorithm::query(const Circle& target, std::span<vec2> results) {
-  return tree_->find_nearest_points(target, results);
+  return impl_->query_unordered(target, results);
 }
 
 } // namespace kd_tree

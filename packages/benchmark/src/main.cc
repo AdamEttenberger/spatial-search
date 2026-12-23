@@ -2,6 +2,7 @@
 #include <benchmark/state.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <ranges>
 #include <span>

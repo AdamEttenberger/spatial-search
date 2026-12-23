@@ -31,7 +31,7 @@ TEST(UniformGridTest, QueryNoPoints) {
   std::array<vec2, 1> results = {
     {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
   };
-  const std::size_t found = grid.find_nearest_points(target, results);
+  const std::size_t found = grid.query_unordered(target, results);
   EXPECT_EQ(found, 0);
 }
 
@@ -45,7 +45,7 @@ TEST(UniformGridTest, QuerySinglePointAtOrigin) {
   std::array<vec2, 1> results = {
     {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
   };
-  const std::size_t found = grid.find_nearest_points(target, results);
+  const std::size_t found = grid.query_unordered(target, results);
   EXPECT_EQ(found, 1);
   EXPECT_EQ(results[0], (vec2{}));
 }
@@ -65,7 +65,7 @@ TEST(UniformGridTest, QueryPointAtTargetEdgeWithPrecisionError) {
   std::array<vec2, 1> results = {
     {std::numeric_limits<Scalar>::signaling_NaN(), std::numeric_limits<Scalar>::signaling_NaN()},
   };
-  const std::size_t found = grid.find_nearest_points(target, results);
+  const std::size_t found = grid.query_unordered(target, results);
   EXPECT_EQ(found, 1);
   EXPECT_EQ(results[0], expected);
 }

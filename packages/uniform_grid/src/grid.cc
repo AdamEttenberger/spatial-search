@@ -64,6 +64,34 @@ Grid::Grid(std::span<const vec2> values) noexcept
   }
 }
 
+std::size_t Grid::query_unordered(const Circle& target, std::span<vec2> output) const noexcept {
+  query_heap_.reset(output);
+  query_impl(query_heap_, target);
+  return query_heap_.release();
+}
+
+std::size_t Grid::query_ordered(const Circle& target, std::span<vec2> output) const noexcept {
+  query_heap_.reset(output);
+  query_impl(query_heap_, target);
+  return query_heap_.sort_and_release();
+}
+
+void Grid::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept {
+  if (!heap.capacity() || !bounds().intersects(target)) {
+    return;
+  }
+
+  const Scalar radius_squared = target.radius_squared();
+  for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
+    if (heap.should_prune_group(min_distance_to_cell)) {
+      continue;
+    }
+    core::bulk_heap_points(heap, cell.points, target.origin, radius_squared);
+  }
+}
+
+const Rect& Grid::bounds() const noexcept { return area_; }
+
 std::size_t Grid::cell_x(Scalar value) const noexcept {
   if (cellsize_ == 0.0_scalar || value <= area_.xmin) {
     return 0;
@@ -84,8 +112,6 @@ std::size_t Grid::cell_y(Scalar value) const noexcept {
 }
 std::size_t Grid::cell_index(std::size_t x, std::size_t y) const noexcept { return x + (y * columns_); }
 std::size_t Grid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }
-
-const Rect& Grid::bounds() const noexcept { return area_; }
 
 const GridCell& Grid::get_cell(std::size_t index) const noexcept { return cells_[index]; }
 const GridCell& Grid::get_cell(std::size_t x, std::size_t y) const noexcept { return cells_[cell_index(x, y)]; }
@@ -165,22 +191,6 @@ std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle
     }
     co_yield {cell, min_distance_to_cell};
   }
-}
-
-std::size_t Grid::find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept {
-  if (output.empty() || !bounds().intersects(target)) {
-    return 0;
-  }
-
-  SpanHeap heap(output);
-  const Scalar radius_squared = target.radius_squared();
-  for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
-    if (heap.should_prune_group(min_distance_to_cell)) {
-      continue;
-    }
-    core::bulk_heap_points(heap, cell.points, target.origin, radius_squared);
-  }
-  return heap.size();
 }
 
 } // namespace uniform_grid

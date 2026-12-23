@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <core/math.h>
+#include <core/span_heap.h>
 
 namespace uniform_grid {
 
@@ -33,11 +34,24 @@ struct Grid final {
   /// @param values Points to **copy** into the Grid.
   explicit Grid(std::span<const vec2> values) noexcept;
 
-  /// @return Collects the nearest vec2 points that intersect the `target`. Results are not guaranteed to
-  /// be in nearest order.
-  [[nodiscard]] std::size_t find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept;
+  /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
+  /// @param target The circular target area to search.
+  /// @param output The output buffer to fill.
+  /// @return The number of elements found.
+  [[nodiscard]] std::size_t query_unordered(const Circle& target, std::span<vec2> output) const noexcept;
+
+  /// @brief Collects the nearest vec2 points that intersect the `target`, ordered from nearest to furthest.
+  /// @param target The circular target area to search.
+  /// @param output The output buffer to fill.
+  /// @return The number of elements found.
+  [[nodiscard]] std::size_t query_ordered(const Circle& target, std::span<vec2> output) const noexcept;
 
  private:
+  void query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept;
+
+  /// @return The minimum bounding box containing all points in the Grid.
+  [[nodiscard]] const Rect& bounds() const noexcept;
+
   [[nodiscard]] std::size_t cell_x(Scalar value) const noexcept;
   [[nodiscard]] std::size_t cell_y(Scalar value) const noexcept;
   [[nodiscard]] std::size_t cell_index(std::size_t x, std::size_t y) const noexcept;
@@ -46,9 +60,6 @@ struct Grid final {
   [[nodiscard]] const GridCell& get_cell(std::size_t index) const noexcept;
   [[nodiscard]] const GridCell& get_cell(std::size_t x, std::size_t y) const noexcept;
   [[nodiscard]] const GridCell& get_cell(const vec2& p) const noexcept;
-
-  /// @return The minimum bounding box containing all points in the Grid.
-  [[nodiscard]] const Rect& bounds() const noexcept;
 
   /// @return Iterator to collect all GridCells that intersect the `target`.
   /// @return Generator which yields pairs of GridCell and the minimum distance between the cell and `target`.
@@ -61,6 +72,8 @@ struct Grid final {
   Scalar cellsize_{};
   std::size_t columns_{};
   std::size_t rows_{};
+
+  mutable core::SpanHeap<vec2> query_heap_;
 };
 
 } // namespace uniform_grid

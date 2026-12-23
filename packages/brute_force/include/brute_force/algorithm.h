@@ -10,6 +10,8 @@
 #include <core/math/forward/circle.h>
 #include <core/math/forward/vec2.h>
 
+#include <brute_force/brute_force.h>
+
 namespace brute_force {
 
 struct BruteForceAlgorithm final : public api::Algorithm {
@@ -23,7 +25,7 @@ struct BruteForceAlgorithm final : public api::Algorithm {
   std::size_t query(const core::Circle& target, std::span<core::vec2> results) override;
 
  private:
-  std::optional<std::vector<core::vec2>> points_;
+  std::optional<BruteForce> impl_;
 };
 
 } // namespace brute_force

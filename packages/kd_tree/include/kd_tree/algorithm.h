@@ -23,7 +23,7 @@ struct FlatKDTreeAlgorithm final : public api::Algorithm {
   std::size_t query(const core::Circle& target, std::span<core::vec2> results) override;
 
  private:
-  std::optional<FlatKDTree> tree_;
+  std::optional<FlatKDTree> impl_;
 };
 
 } // namespace kd_tree

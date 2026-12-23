@@ -23,7 +23,7 @@ struct FlatQuadTreeAlgorithm final : public api::Algorithm {
   std::size_t query(const core::Circle& target, std::span<core::vec2> results) override;
 
  private:
-  std::optional<FlatQuadTree> tree_;
+  std::optional<FlatQuadTree> impl_;
 };
 
 } // namespace quad_tree

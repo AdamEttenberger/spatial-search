@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <core/math.h>
+#include <core/span_heap.h>
 
 namespace quad_tree {
 
@@ -21,17 +22,29 @@ struct QuadNode final {
 struct FlatQuadTree final {
   explicit FlatQuadTree(std::span<const vec2> values) noexcept;
 
-  [[nodiscard]] const Rect& bounds() const noexcept;
+  /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
+  /// @param target The circular target area to search.
+  /// @param output The output buffer to fill.
+  /// @return The number of elements found.
+  [[nodiscard]] std::size_t query_unordered(const Circle& target, std::span<vec2> output) const noexcept;
 
-  /// @return Collects the nearest vec2 points that intersect the `target`. Results are not guaranteed to
-  /// be in nearest order.
-  [[nodiscard]] std::size_t find_nearest_points(const Circle& target, std::span<vec2> output) const noexcept;
+  /// @brief Collects the nearest vec2 points that intersect the `target`, ordered from nearest to furthest.
+  /// @param target The circular target area to search.
+  /// @param output The output buffer to fill.
+  /// @return The number of elements found.
+  [[nodiscard]] std::size_t query_ordered(const Circle& target, std::span<vec2> output) const noexcept;
 
  private:
+  void query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept;
+
+  [[nodiscard]] const Rect& bounds() const noexcept;
+
   void subdivide(uint32_t node_index, uint32_t depth) noexcept;
 
   std::vector<vec2> points_;
   std::vector<QuadNode> nodes_;
+
+  mutable core::SpanHeap<vec2> query_heap_;
 };
 
 } // namespace quad_tree

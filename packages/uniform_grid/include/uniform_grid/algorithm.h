@@ -23,7 +23,7 @@ struct UniformGridAlgorithm final : public api::Algorithm {
   std::size_t query(const core::Circle& target, std::span<core::vec2> results) override;
 
  private:
-  std::optional<Grid> grid;
+  std::optional<Grid> impl_;
 };
 
 } // namespace uniform_grid

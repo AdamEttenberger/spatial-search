@@ -19,7 +19,7 @@ target_include_directories("${PROJECT_NAME}"
 target_sources("${PROJECT_NAME}"
   PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/algorithm.cc"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/find_nearest_points.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/brute_force.cc"
 )
 
 register_algorithms("${PROJECT_NAME}" "register_${PROJECT_NAME}")

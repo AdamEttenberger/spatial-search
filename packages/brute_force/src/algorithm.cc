@@ -6,19 +6,17 @@
 
 #include <core/math.h>
 
-#include <brute_force/find_nearest_points.h>
-
 namespace brute_force {
 
 BruteForceAlgorithm::~BruteForceAlgorithm() = default;
 
 std::string_view BruteForceAlgorithm::name() const { return "BruteForceAlgorithm"; }
 
-void BruteForceAlgorithm::setup(std::span<const vec2> points) { points_.emplace(std::from_range, points); }
-void BruteForceAlgorithm::teardown() { points_.reset(); }
+void BruteForceAlgorithm::setup(std::span<const vec2> points) { impl_.emplace(points); }
+void BruteForceAlgorithm::teardown() { impl_.reset(); }
 
 std::size_t BruteForceAlgorithm::query(const Circle& target, std::span<vec2> results) {
-  return find_nearest_points(std::span{*points_}, target, results);
+  return impl_->query_unordered(target, results);
 }
 
 } // namespace brute_force
