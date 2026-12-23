@@ -111,7 +111,9 @@ struct Harness final {
     TestCase test_case;
     test_case.target = rng_.circle();
     test_case.query_limit = rng_.query_limit();
-    test_case.expected_distances = algorithm.solve(test_case.target, test_case.query_limit);
+    std::vector<vec2> output(test_case.query_limit);
+    const std::size_t found = algorithm.query_unordered(test_case.target, std::span(output));
+    test_case.expected_distances = compute_sorted_distances(test_case.target.origin, std::span(output.begin(), found));
     return test_case;
   }
 

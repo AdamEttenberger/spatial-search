@@ -53,6 +53,8 @@ struct SpanHeap final {
     priorities_.reserve(values_.size());
   }
 
+  void clear() { priorities_.clear(); }
+
   void add(T value, P priority) noexcept {
     if (!capacity()) {
       return;

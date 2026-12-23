@@ -53,7 +53,7 @@ static void BM_Query(benchmark::State& state, api::Algorithm& algorithm,
         const algorithm_benchmark::TestCase test_case = config.test_cases[index];
         auto staging_result = staging_results[index];
         std::get<std::size_t&>(staging_result) =
-          algorithm.query(test_case.target, std::span{std::get<std::vector<vec2>&>(staging_result)});
+          algorithm.query_unordered(test_case.target, std::span{std::get<std::vector<vec2>&>(staging_result)});
         ++index;
         if (index == config.test_cases.size()) {
           index = 0;

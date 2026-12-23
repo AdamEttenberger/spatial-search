@@ -1,4 +1,4 @@
-#include <uniform_grid/grid.h>
+#include <uniform_grid/uniform_grid.h>
 
 #include <algorithm>
 #include <cmath>
@@ -15,7 +15,7 @@ constexpr std::size_t kMaxCellsInAxis = 200;
 
 } // namespace
 
-Grid::Grid(std::span<const vec2> values) noexcept
+UniformGrid::UniformGrid(std::span<const vec2> values) noexcept
     : points_(values.size())
     , area_(Rect::boundingRect(values)) {
   const Scalar width = area_.width();
@@ -64,35 +64,25 @@ Grid::Grid(std::span<const vec2> values) noexcept
   }
 }
 
-std::size_t Grid::query_unordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.release();
-}
+UniformGrid::~UniformGrid() noexcept = default;
 
-std::size_t Grid::query_ordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.sort_and_release();
-}
-
-void Grid::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept {
-  if (!heap.capacity() || !bounds().intersects(target)) {
+void UniformGrid::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
+  if (!output_heap.capacity() || !bounds().intersects(target)) {
     return;
   }
 
   const Scalar radius_squared = target.radius_squared();
   for (const auto& [cell, min_distance_to_cell] : find_cells(target)) {
-    if (heap.should_prune_group(min_distance_to_cell)) {
+    if (output_heap.should_prune_group(min_distance_to_cell)) {
       continue;
     }
-    core::bulk_heap_points(heap, cell.points, target.origin, radius_squared);
+    core::bulk_heap_points(output_heap, cell.points, target.origin, radius_squared);
   }
 }
 
-const Rect& Grid::bounds() const noexcept { return area_; }
+const Rect& UniformGrid::bounds() const noexcept { return area_; }
 
-std::size_t Grid::cell_x(Scalar value) const noexcept {
+std::size_t UniformGrid::cell_x(Scalar value) const noexcept {
   if (cellsize_ == 0.0_scalar || value <= area_.xmin) {
     return 0;
   }
@@ -101,7 +91,7 @@ std::size_t Grid::cell_x(Scalar value) const noexcept {
   }
   return std::clamp(static_cast<std::size_t>(std::floor((value - area_.xmin) / cellsize_)), 0uz, columns_ - 1uz);
 }
-std::size_t Grid::cell_y(Scalar value) const noexcept {
+std::size_t UniformGrid::cell_y(Scalar value) const noexcept {
   if (cellsize_ == 0.0_scalar || value <= area_.ymin) {
     return 0;
   }
@@ -110,14 +100,14 @@ std::size_t Grid::cell_y(Scalar value) const noexcept {
   }
   return std::clamp(static_cast<std::size_t>(std::floor((value - area_.ymin) / cellsize_)), 0uz, rows_ - 1uz);
 }
-std::size_t Grid::cell_index(std::size_t x, std::size_t y) const noexcept { return x + (y * columns_); }
-std::size_t Grid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }
+std::size_t UniformGrid::cell_index(std::size_t x, std::size_t y) const noexcept { return x + (y * columns_); }
+std::size_t UniformGrid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }
 
-const GridCell& Grid::get_cell(std::size_t index) const noexcept { return cells_[index]; }
-const GridCell& Grid::get_cell(std::size_t x, std::size_t y) const noexcept { return cells_[cell_index(x, y)]; }
-const GridCell& Grid::get_cell(const vec2& p) const noexcept { return cells_[cell_index(p)]; }
+const GridCell& UniformGrid::get_cell(std::size_t index) const noexcept { return cells_[index]; }
+const GridCell& UniformGrid::get_cell(std::size_t x, std::size_t y) const noexcept { return cells_[cell_index(x, y)]; }
+const GridCell& UniformGrid::get_cell(const vec2& p) const noexcept { return cells_[cell_index(p)]; }
 
-std::generator<std::pair<const GridCell&, Scalar>> Grid::find_cells(const Circle& target) const noexcept {
+std::generator<std::pair<const GridCell&, Scalar>> UniformGrid::find_cells(const Circle& target) const noexcept {
   if (!area_.intersects(target)) {
     co_return;
   }

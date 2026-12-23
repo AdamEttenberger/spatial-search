@@ -1,24 +1,4 @@
-#include <uniform_grid/algorithm.h>
+#include <api/api.h>
+#include <uniform_grid/uniform_grid.h>
 
-#include <cstddef>
-#include <span>
-#include <string_view>
-
-#include <core/math.h>
-
-namespace uniform_grid {
-
-UniformGridAlgorithm::~UniformGridAlgorithm() = default;
-
-std::string_view UniformGridAlgorithm::name() const { return "UniformGridAlgorithm"; }
-
-void UniformGridAlgorithm::setup(std::span<const vec2> points) { impl_.emplace(points); }
-void UniformGridAlgorithm::teardown() { impl_.reset(); }
-
-std::size_t UniformGridAlgorithm::query(const Circle& target, std::span<vec2> results) {
-  return impl_->query_unordered(target, results);
-}
-
-} // namespace uniform_grid
-
-extern "C" void register_uniform_grid(api::Registry& registry) { registry.add<uniform_grid::UniformGridAlgorithm>(); }
+extern "C" void register_uniform_grid(api::Registry& registry) { registry.add<uniform_grid::UniformGrid>(); }

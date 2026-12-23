@@ -31,20 +31,10 @@ FlatQuadTree::FlatQuadTree(std::span<const vec2> values) noexcept
   subdivide(0, 0);
 }
 
-std::size_t FlatQuadTree::query_unordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.release();
-}
+FlatQuadTree::~FlatQuadTree() noexcept = default;
 
-std::size_t FlatQuadTree::query_ordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.sort_and_release();
-}
-
-void FlatQuadTree::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept {
-  if (!heap.capacity() || !bounds().intersects(target)) {
+void FlatQuadTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
+  if (!output_heap.capacity() || !bounds().intersects(target)) {
     return;
   }
 
@@ -59,7 +49,7 @@ void FlatQuadTree::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) 
     const Pending current = pending.back();
     pending.pop_back();
 
-    if (heap.should_prune_group(current.min_distance_sq)) {
+    if (output_heap.should_prune_group(current.min_distance_sq)) {
       continue;
     }
 
@@ -75,7 +65,7 @@ void FlatQuadTree::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) 
         if (core::approx_greater(min_distance_sq, radius_squared)) {
           continue;
         }
-        if (heap.should_prune_group(min_distance_sq)) {
+        if (output_heap.should_prune_group(min_distance_sq)) {
           continue;
         }
         pending.emplace_back(index, min_distance_sq);
@@ -91,7 +81,7 @@ void FlatQuadTree::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) 
       }
       continue;
     }
-    core::bulk_heap_points(heap, std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
+    core::bulk_heap_points(output_heap, std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
                            target.origin, radius_squared);
   }
 }

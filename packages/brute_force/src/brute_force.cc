@@ -12,23 +12,13 @@ namespace brute_force {
 BruteForce::BruteForce(std::span<const vec2> values) noexcept
     : points_(values.begin(), values.end()) {}
 
-std::size_t BruteForce::query_unordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.release();
-}
+BruteForce::~BruteForce() noexcept = default;
 
-std::size_t BruteForce::query_ordered(const Circle& target, std::span<vec2> output) const noexcept {
-  query_heap_.reset(output);
-  query_impl(query_heap_, target);
-  return query_heap_.sort_and_release();
-}
-
-void BruteForce::query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept {
-  if (!heap.capacity()) {
+void BruteForce::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
+  if (!output_heap.capacity()) {
     return;
   }
-  core::bulk_heap_points(heap, points_, target.origin, target.radius_squared());
+  core::bulk_heap_points(output_heap, points_, target.origin, target.radius_squared());
 }
 
 } // namespace brute_force

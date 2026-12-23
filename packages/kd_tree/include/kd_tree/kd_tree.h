@@ -9,6 +9,7 @@
 
 #include <core/math.h>
 #include <core/span_heap.h>
+#include <core/spatial_search.h>
 
 namespace kd_tree {
 
@@ -21,33 +22,22 @@ struct KDNode final {
   Scalar median = std::numeric_limits<Scalar>::signaling_NaN();
 };
 
-struct FlatKDTree final {
+struct FlatKDTree : core::SpatialSearchBase {
   explicit FlatKDTree(std::span<const vec2> values) noexcept;
+  ~FlatKDTree() noexcept override;
 
-  [[nodiscard]] const Rect& bounds() const noexcept;
-
-  /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
-  /// @param target The circular target area to search.
-  /// @param output The output buffer to fill.
-  /// @return The number of elements found.
-  [[nodiscard]] std::size_t query_unordered(const Circle& target, std::span<vec2> output) const noexcept;
-
-  /// @brief Collects the nearest vec2 points that intersect the `target`, ordered from nearest to furthest.
-  /// @param target The circular target area to search.
-  /// @param output The output buffer to fill.
-  /// @return The number of elements found.
-  [[nodiscard]] std::size_t query_ordered(const Circle& target, std::span<vec2> output) const noexcept;
+ protected:
+  [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatKDTreeAlgorithm"; }
+  void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:
-  void query_impl(core::SpanHeap<vec2>& heap, const Circle& target) const noexcept;
+  [[nodiscard]] const Rect& bounds() const noexcept;
 
   [[nodiscard]] Scalar find_median(std::span<vec2> points, std::size_t axis) noexcept;
   void subdivide(uint32_t node_index, uint32_t depth) noexcept;
 
   std::vector<vec2> points_;
   std::vector<KDNode> nodes_;
-
-  mutable core::SpanHeap<vec2> query_heap_;
 };
 
 } // namespace kd_tree
