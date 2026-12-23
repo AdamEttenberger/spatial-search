@@ -28,17 +28,20 @@ struct Algorithm {
   virtual void teardown() noexcept = 0;
 
   /// @brief Collects the nearest vec2 points that intersect the `target`.
+  /// This method is thread-safe since it reads immutable information.
   /// @param target The output buffer to fill.
   /// @param output_heap The custom heap to use.
   virtual void query(const core::Circle& target, core::SpanHeap<core::vec2> output_heap) noexcept = 0;
 
   /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
+  /// This method is _not_ thread-safe, writes to SpatialSearchBase::query_heap_.
   /// @param target The circular target area to search.
   /// @param output The output buffer to fill.
   /// @return The number of elements found.
   virtual std::size_t query_ordered(const core::Circle& target, std::span<core::vec2> output_span) noexcept = 0;
 
   /// @brief Collects the nearest vec2 points that intersect the `target`, ordered from nearest to furthest.
+  /// This method is _not_ thread-safe, writes to SpatialSearchBase::query_heap_.
   /// @param target The circular target area to search.
   /// @param output The output buffer to fill.
   /// @return The number of elements found.

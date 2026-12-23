@@ -67,6 +67,7 @@ struct SpatialSearchBase {
   virtual ~SpatialSearchBase() noexcept = default;
 
   /// @brief Collects the nearest vec2 points that intersect the `target`.
+  /// This method is thread-safe since it reads immutable information.
   /// @param target The output buffer to fill.
   /// @param output_heap The custom heap to use.
   template <SpatialSearchImpl Self>
@@ -76,6 +77,7 @@ struct SpatialSearchBase {
   }
 
   /// @brief Collects the nearest vec2 points that intersect the `target`, unordered.
+  /// This method is _not_ thread-safe, writes to SpatialSearchBase::query_heap_.
   /// @param target The circular target area to search.
   /// @param output The output buffer to fill.
   /// @return The number of elements found.
@@ -88,6 +90,7 @@ struct SpatialSearchBase {
   }
 
   /// @brief Collects the nearest vec2 points that intersect the `target`, ordered from nearest to furthest.
+  /// This method is _not_ thread-safe, writes to SpatialSearchBase::query_heap_.
   /// @param target The circular target area to search.
   /// @param output The output buffer to fill.
   /// @return The number of elements found.
