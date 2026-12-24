@@ -59,21 +59,18 @@ struct SpanHeap final {
   void clear() { priorities_.clear(); }
 
   void add(T value, P priority) noexcept {
-    if (!capacity()) {
+    if (should_prune_group(priority)) {
       return;
     }
-    if (size() < capacity()) {
-      const uint32_t slot = static_cast<uint32_t>(size());
-      values_[slot] = std::move(value);
-      priorities_.emplace_back(priority, slot);
-    } else {
-      if (!Comp{}(priority, top_priority())) {
-        return;
-      }
+    if (full()) {
       std::ranges::pop_heap(priorities_, OrderComp{}, &Node::priority);
       Node& evicted_node = priorities_.back();
       values_[evicted_node.slot] = std::move(value);
       evicted_node.priority = priority;
+    } else {
+      const uint32_t slot = static_cast<uint32_t>(size());
+      values_[slot] = std::move(value);
+      priorities_.emplace_back(priority, slot);
     }
     std::ranges::push_heap(priorities_, OrderComp{}, &Node::priority);
   }
