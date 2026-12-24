@@ -19,7 +19,6 @@ template <typename T>
 using DefaultSpanHeapComparer = std::conditional_t<FloatingPoint<T>, approx_comparer::less, std::ranges::less>;
 
 template <typename T, typename P = Scalar, typename Comp = DefaultSpanHeapComparer<P>>
-  requires std::strict_weak_order<Comp, P, P>
 struct SpanHeap final {
   SpanHeap() noexcept = default;
 
