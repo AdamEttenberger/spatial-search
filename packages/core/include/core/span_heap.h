@@ -16,9 +16,10 @@
 namespace core {
 
 template <typename T>
-using DefaultSpanHeapComparer = std::conditional_t<FloatingPoint<T>, approx_comparer::less, std::ranges::less>;
+using DefaultIntersectionComp = std::conditional_t<std::floating_point<T>, approx_comparer::less, std::ranges::less>;
 
-template <typename T, typename P = Scalar, typename Comp = DefaultSpanHeapComparer<P>>
+template <typename T, typename P = Scalar, typename OrderComp = std::ranges::less,
+          typename IntersectionComp = DefaultIntersectionComp<P>>
 struct SpanHeap final {
   SpanHeap() noexcept = default;
 
@@ -48,7 +49,7 @@ struct SpanHeap final {
   [[nodiscard]] P top_priority() const noexcept { return priorities_.front().priority; }
 
   [[nodiscard]] bool should_prune_group(P min_priority) const noexcept {
-    return !capacity() || (full() && !Comp{}(min_priority, top_priority()));
+    return !capacity() || (full() && !IntersectionComp{}(min_priority, top_priority()));
   }
 
   void reset(std::span<T> output = {}) {
@@ -71,12 +72,12 @@ struct SpanHeap final {
       if (!Comp{}(priority, top_priority())) {
         return;
       }
-      std::ranges::pop_heap(priorities_, Comp{}, &Node::priority);
+      std::ranges::pop_heap(priorities_, OrderComp{}, &Node::priority);
       Node& evicted_node = priorities_.back();
       values_[evicted_node.slot] = std::move(value);
       evicted_node.priority = priority;
     }
-    std::ranges::push_heap(priorities_, Comp{}, &Node::priority);
+    std::ranges::push_heap(priorities_, OrderComp{}, &Node::priority);
   }
 
   [[nodiscard]] std::size_t release() noexcept {
@@ -86,7 +87,7 @@ struct SpanHeap final {
   }
 
   [[nodiscard]] std::size_t sort_and_release() noexcept {
-    std::ranges::sort(priorities_, Comp{}, &Node::priority);
+    std::ranges::sort(priorities_, OrderComp{}, &Node::priority);
     for (uint32_t index = 0; index < static_cast<uint32_t>(size()); ++index) {
       uint32_t current = index;
       while (priorities_[current].slot != index) {
