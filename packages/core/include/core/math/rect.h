@@ -8,6 +8,7 @@
 #include <core/math/forward/rect.h>
 #include <core/math/forward/vec2.h>
 
+#include <core/compare.h>
 #include <core/math/scalar.h>
 
 namespace core {
@@ -25,7 +26,8 @@ inline constexpr Rect Rect::boundingRect(std::span<const vec2> points) noexcept 
 }
 
 inline constexpr bool Rect::empty() const noexcept {
-  return core::approx_equal(xmin, xmax) && core::approx_equal(ymin, ymax);
+  return ::core::compare::tolerant_comparator_t::equal_to_v(xmin, xmax)
+         && ::core::compare::tolerant_comparator_t::equal_to_v(ymin, ymax);
 }
 inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
 inline constexpr Rect Rect::normalized() const noexcept {
@@ -56,19 +58,20 @@ inline constexpr vec2 Rect::clamp_edge(vec2 v) const noexcept {
 }
 
 inline constexpr bool Rect::contains(vec2 v) const noexcept {
-  return core::approx_greater_equal(v.x, xmin)
-         && core::approx_less_equal(v.x, xmax)
-         && core::approx_greater_equal(v.y, ymin)
-         && core::approx_less_equal(v.y, ymax);
+  return ::core::compare::intersection_comparator_t::greater_equal_v(v.x, xmin)
+         && ::core::compare::intersection_comparator_t::less_equal_v(v.x, xmax)
+         && ::core::compare::intersection_comparator_t::greater_equal_v(v.y, ymin)
+         && ::core::compare::intersection_comparator_t::less_equal_v(v.y, ymax);
 }
 inline constexpr bool Rect::intersects(const Rect& rhs) const noexcept {
-  return core::approx_less_equal(xmin, rhs.xmax)
-         && core::approx_greater_equal(xmax, rhs.xmin)
-         && core::approx_less_equal(ymin, rhs.ymax)
-         && core::approx_greater_equal(ymax, rhs.ymin);
+  return ::core::compare::intersection_comparator_t::less_equal_v(xmin, rhs.xmax)
+         && ::core::compare::intersection_comparator_t::greater_equal_v(xmax, rhs.xmin)
+         && ::core::compare::intersection_comparator_t::less_equal_v(ymin, rhs.ymax)
+         && ::core::compare::intersection_comparator_t::greater_equal_v(ymax, rhs.ymin);
 }
 inline constexpr bool Rect::intersects(const Circle& circle) const noexcept {
-  return core::approx_less_equal(clamp(circle.origin).distance_squared(circle.origin), circle.radius_squared());
+  return ::core::compare::intersection_comparator_t::less_equal_v(clamp(circle.origin).distance_squared(circle.origin),
+                                                                  circle.radius_squared());
 }
 
 inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const noexcept {

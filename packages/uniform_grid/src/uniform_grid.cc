@@ -176,7 +176,7 @@ std::generator<std::pair<const GridCell&, Scalar>> UniformGrid::find_cells(const
       continue;
     }
     const Scalar min_distance_to_cell = cell.bounds.clamp(target.origin).distance_squared(target.origin);
-    if (core::approx_greater(min_distance_to_cell, radius_squared)) {
+    if (::core::compare::intersection_comparator_t::greater_v(min_distance_to_cell, radius_squared)) {
       continue;
     }
     co_yield {cell, min_distance_to_cell};

@@ -6,6 +6,7 @@
 #include <core/math/forward/rect.h>
 #include <core/math/forward/vec2.h>
 
+#include <core/compare.h>
 #include <core/math/scalar.h>
 
 namespace core {
@@ -42,7 +43,8 @@ inline constexpr vec2 Circle::clamp_edge(vec2 v) const noexcept {
 inline constexpr bool Circle::intersects(const Rect& rhs) const noexcept { return rhs.intersects(*this); }
 inline constexpr bool Circle::intersects(const Circle& rhs) const noexcept {
   const auto radius_sum = radius + rhs.radius;
-  return core::approx_less_equal(origin.distance_squared(rhs.origin), (radius_sum * radius_sum));
+  return ::core::compare::intersection_comparator_t::less_equal_v(origin.distance_squared(rhs.origin),
+                                                                  (radius_sum * radius_sum));
 }
 
 } // namespace core

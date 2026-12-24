@@ -11,15 +11,13 @@
 #include <utility>
 #include <vector>
 
+#include <core/compare.h>
 #include <core/math.h>
 
 namespace core {
 
-template <typename T>
-using DefaultIntersectionComp = std::conditional_t<std::floating_point<T>, approx_comparer::less, std::ranges::less>;
-
-template <typename T, typename P = Scalar, typename OrderComp = std::ranges::less,
-          typename IntersectionComp = DefaultIntersectionComp<P>>
+template <typename T, typename P = Scalar, typename OrderComp = ::core::compare::default_comparator_t::less_t,
+          typename IntersectionComp = ::core::compare::intersection_comparator_t::less_t>
 struct SpanHeap final {
   SpanHeap() noexcept = default;
 

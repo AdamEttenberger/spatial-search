@@ -62,7 +62,7 @@ void FlatQuadTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output
           continue;
         }
         const Scalar min_distance_sq = child.bounds.clamp(target.origin).distance_squared(target.origin);
-        if (core::approx_greater(min_distance_sq, radius_squared)) {
+        if (::core::compare::intersection_comparator_t::greater_v(min_distance_sq, radius_squared)) {
           continue;
         }
         if (output_heap.should_prune_group(min_distance_sq)) {

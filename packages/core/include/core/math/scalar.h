@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cmath>
-#include <concepts>
 #include <numbers>
 #include <type_traits>
 
@@ -19,65 +17,5 @@ constexpr Scalar PI = std::numbers::pi_v<Scalar>;
 constexpr Scalar TAU = PI * 2.0_scalar;
 
 } // namespace constants
-
-template <std::floating_point T>
-constexpr bool approx_equal(T a, T b, T epsilon = 1e-10) {
-  return !std::isnan(a) && !std::isnan(b) && std::abs(a - b) <= epsilon;
-}
-
-template <std::floating_point T>
-constexpr bool approx_less(T a, T b, T epsilon = 1e-10) {
-  return !std::isnan(a) && !std::isnan(b) && (b - a) > epsilon;
-}
-
-template <std::floating_point T>
-constexpr bool approx_less_equal(T a, T b, T epsilon = 1e-10) {
-  return !std::isnan(a) && !std::isnan(b) && (a - b) <= epsilon;
-}
-
-template <std::floating_point T>
-constexpr bool approx_greater(T a, T b, T epsilon = 1e-10) {
-  return !std::isnan(a) && !std::isnan(b) && (a - b) > epsilon;
-}
-
-template <std::floating_point T>
-constexpr bool approx_greater_equal(T a, T b, T epsilon = 1e-10) {
-  return !std::isnan(a) && !std::isnan(b) && (b - a) <= epsilon;
-}
-
-namespace approx_comparer {
-
-struct equal final {
-  template <std::floating_point T>
-  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
-    return approx_equal(a, b);
-  }
-};
-struct less final {
-  template <std::floating_point T>
-  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
-    return approx_less(a, b);
-  }
-};
-struct less_equal final {
-  template <std::floating_point T>
-  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
-    return approx_less_equal(a, b);
-  }
-};
-struct greater final {
-  template <std::floating_point T>
-  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
-    return approx_greater(a, b);
-  }
-};
-struct greater_equal final {
-  template <std::floating_point T>
-  [[nodiscard]] constexpr bool operator()(T a, T b) const noexcept {
-    return approx_greater_equal(a, b);
-  }
-};
-
-} // namespace approx_comparer
 
 } // namespace core
