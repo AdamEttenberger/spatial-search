@@ -11,6 +11,9 @@
 
 namespace core {
 
+inline constexpr bool Circle::empty() const noexcept { return radius <= 0.0_scalar; }
+inline constexpr bool Circle::is_normalized() const noexcept { return radius >= 0.0_scalar; }
+inline constexpr Circle Circle::normalized() const noexcept { return Circle{origin, std::abs(radius)}; }
 inline constexpr Scalar Circle::area() const noexcept { return constants::PI * radius_squared(); }
 inline constexpr Scalar Circle::circumference() const noexcept { return constants::DOUBLE * constants::PI * radius; }
 inline constexpr Scalar Circle::diameter() const noexcept { return radius * constants::DOUBLE; }

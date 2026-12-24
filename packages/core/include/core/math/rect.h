@@ -86,10 +86,7 @@ inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const n
     std::min(xmax, rhs.xmax),
     std::min(ymax, rhs.ymax),
   };
-  if (!result.is_normalized()) {
-    return std::nullopt;
-  }
-  return result;
+  return result.empty() ? std::nullopt : std::optional(result);
 }
 
 inline constexpr void Rect::expandToInclude(const vec2& v) noexcept {

@@ -14,6 +14,12 @@ struct Circle final {
   vec2 origin{};
   Scalar radius{};
 
+  /// @return true if the radius is zero or negative, (radius <= 0).
+  [[nodiscard]] constexpr bool empty() const noexcept;
+  /// @return true if the radius is zero or positive, (radius >= 0).
+  [[nodiscard]] constexpr bool is_normalized() const noexcept;
+  /// @return A new Circle where the radius is zero or positive, (radius >= 0).
+  [[nodiscard]] constexpr Circle normalized() const noexcept;
   [[nodiscard]] constexpr Scalar area() const noexcept;
   [[nodiscard]] constexpr Scalar circumference() const noexcept;
   [[nodiscard]] constexpr Scalar diameter() const noexcept;

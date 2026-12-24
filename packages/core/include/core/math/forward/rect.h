@@ -53,6 +53,7 @@ struct Rect final {
   [[nodiscard]] constexpr bool intersects(const Rect& rhs) const noexcept;
   [[nodiscard]] constexpr bool intersects(const Circle& circle) const noexcept;
 
+  /// @return The overlapping area if (!empty()), otherwise std::nullopt.
   [[nodiscard]] constexpr std::optional<Rect> intersection(const Rect& rhs) const noexcept;
 
   constexpr void expandToInclude(const vec2& v) noexcept;
