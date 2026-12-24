@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include <core/check.h>
 #include <core/compare.h>
 #include <core/math.h>
 
@@ -36,13 +37,7 @@ struct SpanHeap final {
     return *this;
   }
 
-  ~SpanHeap() noexcept {
-    assert(!capacity());
-    if (!capacity()) {
-      return;
-    }
-    static_cast<void>(release());
-  }
+  ~SpanHeap() noexcept { CHECK(!capacity()); }
 
   [[nodiscard]] std::size_t size() const noexcept { return priorities_.size(); }
   [[nodiscard]] std::size_t capacity() const noexcept { return values_.size(); }
@@ -55,6 +50,7 @@ struct SpanHeap final {
   }
 
   void reset(std::span<T> output = {}) {
+    CHECK(output.size() < std::numeric_limits<uint32_t>::max());
     values_ = std::move(output);
     priorities_.clear();
     priorities_.reserve(values_.size());

@@ -22,7 +22,7 @@ constexpr uint32_t MAX_DEPTH = 16;
 
 FlatKDTree::FlatKDTree(std::span<const vec2> values) noexcept
     : points_(values.begin(), values.end()) {
-  assert(values.size() < std::numeric_limits<uint32_t>::max());
+  CHECK(values.size() < std::numeric_limits<uint32_t>::max());
   nodes_.emplace_back(
     /*bounds=*/Rect::boundingRect(points_),
     /*first_child=*/0,

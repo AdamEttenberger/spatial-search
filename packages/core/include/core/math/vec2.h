@@ -6,6 +6,7 @@
 
 #include <core/math/forward/vec2.h>
 
+#include <core/check.h>
 #include <core/math/scalar.h>
 
 namespace core {
@@ -23,7 +24,7 @@ constexpr vec2 vec2::make(std::initializer_list<T> values) noexcept {
 }
 
 inline constexpr decltype(auto) vec2::operator[](this auto&& self, std::size_t index) noexcept {
-  assert(index < 2);
+  CHECK(index < 2);
   static constexpr Scalar vec2::* data[] = {&vec2::x, &vec2::y};
   return self.*data[index];
 };

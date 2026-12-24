@@ -1,5 +1,6 @@
 #pragma once
 
+#include <core/check.h>
 #include <core/compare.h>
 #include <core/math.h>
 #include <core/scope_exit.h>

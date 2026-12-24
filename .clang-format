@@ -15,6 +15,7 @@ PointerAlignment: Left
 AccessModifierOffset: -1 # [public,protected,private] have 1 space
 IndentCaseLabels: true
 PenaltyIndentedWhitespace: 100 # Adjust if word-wrap following assignment seems off.
+AlignEscapedNewlines: LeftWithLastLine
 
 #
 # Packing, Wrapping, and Line Breaks
