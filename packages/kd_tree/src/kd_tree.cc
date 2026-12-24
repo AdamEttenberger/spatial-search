@@ -1,13 +1,13 @@
 #include <kd_tree/kd_tree.h>
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <ranges>
-#include <vector>
 
 #include <core/core.h>
 
@@ -45,11 +45,12 @@ void FlatKDTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_h
     Scalar min_distance_sq{};
   };
 
-  std::vector<Pending> pending = {{0, 0.0_scalar}};
   const Scalar radius_squared = target.radius_squared();
-  while (!pending.empty()) {
-    const Pending current = pending.back();
-    pending.pop_back();
+  std::array<Pending, MAX_DEPTH + 1> pending;
+  pending[0] = Pending{0, 0.0_scalar};
+  std::size_t pending_count = 1;
+  while (pending_count) {
+    const Pending current = pending[--pending_count];
 
     if (output_heap.should_prune_group(current.min_distance_sq)) {
       continue;
@@ -57,7 +58,7 @@ void FlatKDTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_h
 
     const KDNode& node = nodes_[current.index];
     if (node.first_child) {
-      const std::size_t first_viable_child = pending.size();
+      const std::size_t first_viable_child = pending_count;
       for (uint32_t index : std::views::iota(node.first_child, node.first_child + 2)) {
         const KDNode& child = nodes_[index];
         if (child.begin_point == child.end_point) {
@@ -70,11 +71,11 @@ void FlatKDTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_h
         if (output_heap.should_prune_group(min_distance_sq)) {
           continue;
         }
-        pending.emplace_back(index, min_distance_sq);
+        pending[pending_count++] = Pending{index, min_distance_sq};
       }
       // Order to place nearer cells at the back of the queue to process approximately in
       // the order closest to the target.
-      if ((pending.size() - first_viable_child == 2)
+      if ((pending_count - first_viable_child == 2)
           && pending[first_viable_child].min_distance_sq
           < pending[first_viable_child + 1].min_distance_sq) {
         std::swap(pending[first_viable_child], pending[first_viable_child + 1]);
