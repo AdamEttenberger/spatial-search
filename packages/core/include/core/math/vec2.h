@@ -17,12 +17,6 @@ constexpr vec2 vec2::make(T x, T y) noexcept {
   return vec2{static_cast<Scalar>(x), static_cast<Scalar>(y)};
 }
 
-template <typename T>
-  requires std::is_arithmetic_v<T>
-constexpr vec2 vec2::make(std::initializer_list<T> values) noexcept {
-  return vec2{static_cast<Scalar>(values.begin()[0]), static_cast<Scalar>(values.begin()[1])};
-}
-
 inline constexpr decltype(auto) vec2::operator[](this auto&& self, std::size_t index) noexcept {
   CHECK(index < 2);
   static constexpr Scalar vec2::* data[] = {&vec2::x, &vec2::y};

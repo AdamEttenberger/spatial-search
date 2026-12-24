@@ -15,10 +15,6 @@ struct vec2 final {
     requires std::is_arithmetic_v<T>
   static constexpr vec2 make(T x, T y) noexcept;
 
-  template <typename T>
-    requires std::is_arithmetic_v<T>
-  static constexpr vec2 make(std::initializer_list<T> values) noexcept;
-
   [[nodiscard]] constexpr bool operator==(const vec2&) const noexcept;
 
   [[nodiscard]] constexpr decltype(auto) operator[](this auto&& self, std::size_t index) noexcept;
