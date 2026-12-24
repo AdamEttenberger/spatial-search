@@ -20,13 +20,21 @@ struct Rect final {
 
   [[nodiscard]] static constexpr Rect boundingRect(std::span<const vec2> points) noexcept;
 
+  /// @return true if either extent is zero or negative, (min >= max).
   [[nodiscard]] constexpr bool empty() const noexcept;
+  /// @return true if either extent is zero or positive, (min <= max).
   [[nodiscard]] constexpr bool is_normalized() const noexcept;
+  /// @return A new Rect where both extents are zero or positive, (min <= max).
   [[nodiscard]] constexpr Rect normalized() const noexcept;
+  /// @return The horizontal extent, may be negative.
   [[nodiscard]] constexpr Scalar width() const noexcept;
+  /// @return The vertical extent, may be negative.
   [[nodiscard]] constexpr Scalar height() const noexcept;
+  /// @return The midpoint of the horizontal extent.
   [[nodiscard]] constexpr Scalar cx() const noexcept;
+  /// @return The midpoint of the vertical extent.
   [[nodiscard]] constexpr Scalar cy() const noexcept;
+  /// @return A new vec2 at the center of both extents.
   [[nodiscard]] constexpr vec2 center() const noexcept;
   [[nodiscard]] constexpr Scalar area() const noexcept;
   [[nodiscard]] constexpr Scalar perimeter() const noexcept;

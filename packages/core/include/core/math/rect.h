@@ -25,15 +25,17 @@ inline constexpr Rect Rect::boundingRect(std::span<const vec2> points) noexcept 
   return bounds;
 }
 
-inline constexpr bool Rect::empty() const noexcept {
-  return ::core::compare::tolerant_comparator_t::equal_to_v(xmin, xmax)
-         && ::core::compare::tolerant_comparator_t::equal_to_v(ymin, ymax);
-}
-inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
+inline constexpr bool Rect::empty() const noexcept { return xmin >= xmax || ymin >= ymax; }
+inline constexpr bool Rect::is_normalized() const noexcept { return xmin <= xmax && ymin <= ymax; }
 inline constexpr Rect Rect::normalized() const noexcept {
-  return is_normalized()
-           ? (*this)
-           : Rect{std::min(xmin, xmax), std::min(ymin, ymax), std::max(xmin, xmax), std::max(ymin, ymax)};
+  Rect result = *this;
+  if (result.xmin > result.xmax) {
+    std::swap(result.xmin, result.xmax);
+  }
+  if (result.ymin > result.ymax) {
+    std::swap(result.ymin, result.ymax);
+  }
+  return result;
 }
 inline constexpr Scalar Rect::width() const noexcept { return xmax - xmin; }
 inline constexpr Scalar Rect::height() const noexcept { return ymax - ymin; }
