@@ -16,8 +16,12 @@
 
 namespace core {
 
-template <typename T, typename P = Scalar, typename OrderComp = ::core::compare::default_comparator_t::less_t,
-          typename IntersectionComp = ::core::compare::intersection_comparator_t::less_t>
+template <
+  typename T,
+  typename P = Scalar,
+  typename OrderComp = ::core::compare::default_comparator_t::less_t,
+  typename IntersectionComp = ::core::compare::intersection_comparator_t::less_t
+>
 struct SpanHeap final {
   SpanHeap() noexcept = default;
 

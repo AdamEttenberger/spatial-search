@@ -8,9 +8,10 @@
 namespace core {
 
 template <typename Func>
-concept Callback = std::is_nothrow_move_constructible_v<Func>
-                   && std::is_copy_constructible_v<Func>
-                   && std::same_as<std::invoke_result_t<Func&>, void>;
+concept Callback =
+  std::is_nothrow_move_constructible_v<Func>
+  && std::is_copy_constructible_v<Func>
+  && std::same_as<std::invoke_result_t<Func&>, void>;
 
 template <Callback Func>
 struct scope_exit final {

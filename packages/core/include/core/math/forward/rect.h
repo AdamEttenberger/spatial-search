@@ -50,7 +50,9 @@ struct Rect final {
   constexpr void expandToInclude(const vec2& v) noexcept;
 };
 
-static_assert(std::is_trivially_copyable_v<Rect>,
-              "Rect expected trivially copyable, else verify pass-by-{value|ref} semantics.");
+static_assert(
+  std::is_trivially_copyable_v<Rect>,
+  "Rect expected trivially copyable, else verify pass-by-{value|ref} semantics."
+);
 
 } // namespace core

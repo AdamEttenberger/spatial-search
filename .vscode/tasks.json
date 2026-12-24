@@ -62,6 +62,43 @@
         "cwd": "${workspaceFolder}/out/install/release/bin"
       },
       "problemMatcher": []
+    },
+    //
+    // Utilities
+    //
+    {
+      "type": "process",
+      "label": "Format All C++ Files",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Get-ChildItem -Path '${workspaceFolder}/packages' -Recurse -Include *.cc,*.h,*.inl | ForEach-Object { & (Resolve-Path \"$env:USERPROFILE/.vscode/extensions/ms-vscode.cpptools-*/LLVM/bin/clang-format.exe\")[-1] -i $_.FullName }"
+      ],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true,
+        "revealProblems": "onProblem",
+        "close": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "clang-format",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "severity": 4,
+            "message": 5
+          }
+        }
+      ]
     }
   ]
 }

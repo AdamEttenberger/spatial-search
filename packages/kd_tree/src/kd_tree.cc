@@ -28,7 +28,8 @@ FlatKDTree::FlatKDTree(std::span<const vec2> values) noexcept
     /*first_child=*/0,
     /*begin_point=*/0,
     /*end_point=*/static_cast<uint32_t>(points_.size()),
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN());
+    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+  );
   subdivide(0, 0);
 }
 
@@ -80,8 +81,12 @@ void FlatKDTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_h
       }
       continue;
     }
-    core::bulk_heap_points(output_heap, std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
-                           target.origin, radius_squared);
+    core::bulk_heap_points(
+      output_heap,
+      std::span(points_.begin() + node.begin_point, points_.begin() + node.end_point),
+      target.origin,
+      radius_squared
+    );
   }
 }
 
@@ -131,13 +136,15 @@ void FlatKDTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
     /*first_child=*/0,
     /*begin_point=*/part_begin,
     /*end_point=*/part_split,
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN());
+    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+  );
   nodes_.emplace_back(
     /*bounds=*/bounds_upper,
     /*first_child=*/0,
     /*begin_point=*/part_split,
     /*end_point=*/part_end,
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN());
+    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+  );
 
   for (uint32_t offset : std::views::iota(0, 2)) {
     subdivide(first_child + offset, depth + 1);

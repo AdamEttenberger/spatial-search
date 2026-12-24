@@ -31,8 +31,9 @@ inline constexpr bool Rect::empty() const noexcept {
 }
 inline constexpr bool Rect::is_normalized() const noexcept { return xmin < xmax && ymin < ymax; }
 inline constexpr Rect Rect::normalized() const noexcept {
-  return is_normalized() ? (*this)
-                         : Rect{std::min(xmin, xmax), std::min(ymin, ymax), std::max(xmin, xmax), std::max(ymin, ymax)};
+  return is_normalized()
+           ? (*this)
+           : Rect{std::min(xmin, xmax), std::min(ymin, ymax), std::max(xmin, xmax), std::max(ymin, ymax)};
 }
 inline constexpr Scalar Rect::width() const noexcept { return xmax - xmin; }
 inline constexpr Scalar Rect::height() const noexcept { return ymax - ymin; }
@@ -70,8 +71,10 @@ inline constexpr bool Rect::intersects(const Rect& rhs) const noexcept {
          && ::core::compare::intersection_comparator_t::greater_equal_v(ymax, rhs.ymin);
 }
 inline constexpr bool Rect::intersects(const Circle& circle) const noexcept {
-  return ::core::compare::intersection_comparator_t::less_equal_v(clamp(circle.origin).distance_squared(circle.origin),
-                                                                  circle.radius_squared());
+  return ::core::compare::intersection_comparator_t::less_equal_v(
+    clamp(circle.origin).distance_squared(circle.origin),
+    circle.radius_squared()
+  );
 }
 
 inline constexpr std::optional<Rect> Rect::intersection(const Rect& rhs) const noexcept {

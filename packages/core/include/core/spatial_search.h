@@ -16,16 +16,21 @@
 namespace core {
 
 template <typename T>
-concept SpatialSearch = std::constructible_from<T, std::span<const core::vec2>>
-                        && std::is_destructible_v<T>
-                        && !std::is_array_v<T>
-                        && requires(T& t, const core::Circle& target, core::SpanHeap<core::vec2>& output_heap,
-                                    std::span<core::vec2> output_span) {
-                             { T::algorithm_name() } -> std::convertible_to<std::string_view>;
-                             { t.query(target, output_heap) } -> std::same_as<void>;
-                             { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
-                             { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
-                           };
+concept SpatialSearch =
+  std::constructible_from<T, std::span<const core::vec2>>
+  && std::is_destructible_v<T>
+  && !std::is_array_v<T>
+  && requires(
+    T& t,
+    const core::Circle& target,
+    core::SpanHeap<core::vec2>& output_heap,
+    std::span<core::vec2> output_span
+  ) {
+       { T::algorithm_name() } -> std::convertible_to<std::string_view>;
+       { t.query(target, output_heap) } -> std::same_as<void>;
+       { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
+       { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
+     };
 
 namespace detail {
 
@@ -34,8 +39,11 @@ template <typename T>
   requires std::same_as<T, std::remove_cvref_t<T>>
 struct SpatialSearchImplProbe : T {
   template <typename Self>
-  static decltype(auto) call_query_impl(Self&& self, const core::Circle& target,
-                                        core::SpanHeap<core::vec2>& output_heap) noexcept {
+  static decltype(auto) call_query_impl(
+    Self&& self,
+    const core::Circle& target,
+    core::SpanHeap<core::vec2>& output_heap
+  ) noexcept {
     return std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<Self>(self), target, output_heap);
   }
 
@@ -83,8 +91,11 @@ struct SpatialSearchBase {
   /// @param output The output buffer to fill.
   /// @return The number of elements found.
   template <SpatialSearchImpl Self>
-  [[nodiscard]] std::size_t query_ordered(this Self&& self, const core::Circle& target,
-                                          std::span<core::vec2> output) noexcept {
+  [[nodiscard]] std::size_t query_ordered(
+    this Self&& self,
+    const core::Circle& target,
+    std::span<core::vec2> output
+  ) noexcept {
     self.query_heap_.reset(output);
     SpatialSearchImplProbe<Self>::call_query_impl(std::forward<Self>(self), target, self.query_heap_);
     return self.query_heap_.sort_and_release();
@@ -96,8 +107,11 @@ struct SpatialSearchBase {
   /// @param output The output buffer to fill.
   /// @return The number of elements found.
   template <SpatialSearchImpl Self>
-  [[nodiscard]] std::size_t query_unordered(this Self&& self, const core::Circle& target,
-                                            std::span<core::vec2> output) noexcept {
+  [[nodiscard]] std::size_t query_unordered(
+    this Self&& self,
+    const core::Circle& target,
+    std::span<core::vec2> output
+  ) noexcept {
     self.query_heap_.reset(output);
     SpatialSearchImplProbe<Self>::call_query_impl(std::forward<Self>(self), target, self.query_heap_);
     return self.query_heap_.release();

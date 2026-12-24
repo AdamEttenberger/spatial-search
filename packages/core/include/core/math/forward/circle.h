@@ -33,7 +33,9 @@ struct Circle final {
   [[nodiscard]] constexpr bool intersects(const Circle& rhs) const noexcept;
 };
 
-static_assert(std::is_trivially_copyable_v<Circle>,
-              "Circle expected trivially copyable, else verify pass-by-{value|ref} semantics.");
+static_assert(
+  std::is_trivially_copyable_v<Circle>,
+  "Circle expected trivially copyable, else verify pass-by-{value|ref} semantics."
+);
 
 } // namespace core

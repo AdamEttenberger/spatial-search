@@ -54,7 +54,9 @@ struct vec2 final {
 
 [[nodiscard]] inline constexpr vec2 operator*(Scalar scalar, const vec2& v) noexcept { return v * scalar; }
 
-static_assert(std::is_trivially_copyable_v<vec2>,
-              "vec2 expected trivially copyable, else verify pass-by-{value|ref} semantics.");
+static_assert(
+  std::is_trivially_copyable_v<vec2>,
+  "vec2 expected trivially copyable, else verify pass-by-{value|ref} semantics."
+);
 
 } // namespace core

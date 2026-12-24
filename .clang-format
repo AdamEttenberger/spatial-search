@@ -1,18 +1,45 @@
 BasedOnStyle: LLVM
+
+#
+# Indentation
+#
 IndentWidth: 2
 TabWidth: 2
 ContinuationIndentWidth: 2
 UseTab: Never
+
+#
+# Spacing and Alignment
+#
+PointerAlignment: Left
+AccessModifierOffset: -1 # [public,protected,private] have 1 space
+IndentCaseLabels: true
+PenaltyIndentedWhitespace: 100 # Adjust if word-wrap following assignment seems off.
+
+#
+# Packing, Wrapping, and Line Breaks
+#
 ColumnLimit: 120
 BreakBeforeBraces: Attach
-PointerAlignment: Left
-AccessModifierOffset: -1
-IndentCaseLabels: true
 PackConstructorInitializers: Never
 BreakConstructorInitializers: BeforeComma
 AllowShortLambdasOnASingleLine: None
-BreakTemplateDeclarations: Yes
-#
 BreakBeforeBinaryOperators: NonAssignment
 BreakBinaryOperations: OnePerLine
-AlignOperators: DontAlign
+
+#
+# Template and Function Parameter Packing
+#
+BreakTemplateDeclarations: Yes
+PackParameters:
+  BinPack: OnePerLine
+BreakAfterOpenBracketFunction: true
+BreakBeforeCloseBracketFunction: true
+BreakBeforeTemplateCloser: true
+AlignAfterOpenBracket: true
+# When line-wrapping, prevent parameters from sharing the wrapped line.
+BinPackArguments: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+PenaltyReturnTypeOnItsOwnLine: 100000
+PenaltyExcessCharacter: 1000000
