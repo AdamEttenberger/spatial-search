@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 #include <generator>
 #include <span>
 #include <utility>
@@ -14,27 +13,30 @@
 namespace uniform_grid {
 
 struct GridCell final {
-  GridCell(std::span<vec2> points, const Rect& bounds, std::size_t x, std::size_t y) noexcept
-      : points(points)
-      , bounds(bounds)
+  GridCell(const Rect& bounds, uint32_t x, uint32_t y, uint32_t begin_point, uint32_t count_point)
+      : bounds(bounds)
       , x(x)
-      , y(y) {}
+      , y(y)
+      , begin_point(begin_point)
+      , count_point(count_point) {}
   GridCell(const GridCell&) = delete;
   GridCell& operator=(const GridCell&) = delete;
   GridCell(GridCell&& other) noexcept { operator=(std::move(other)); }
   GridCell& operator=(GridCell&& other) noexcept {
-    points = std::exchange(other.points, {});
     bounds = std::exchange(other.bounds, {});
     x = std::exchange(other.x, {});
     y = std::exchange(other.y, {});
+    begin_point = std::exchange(other.begin_point, {});
+    count_point = std::exchange(other.count_point, {});
     return *this;
   }
   ~GridCell() noexcept = default;
 
-  std::span<vec2> points;
-  Rect bounds;
-  std::size_t x;
-  std::size_t y;
+  Rect bounds{};
+  uint32_t x{};
+  uint32_t y{};
+  uint32_t begin_point{};
+  uint32_t count_point{};
 };
 
 /// @brief Bounded uniform grid for a range of static points.
@@ -57,13 +59,13 @@ struct UniformGrid : core::SpatialSearchBase {
   /// @return The minimum bounding box containing all points in the Grid.
   [[nodiscard]] const Rect& bounds() const noexcept;
 
-  [[nodiscard]] std::size_t cell_x(Scalar value) const noexcept;
-  [[nodiscard]] std::size_t cell_y(Scalar value) const noexcept;
-  [[nodiscard]] std::size_t cell_index(std::size_t x, std::size_t y) const noexcept;
-  [[nodiscard]] std::size_t cell_index(const vec2& p) const noexcept;
+  [[nodiscard]] uint32_t cell_x(Scalar value) const noexcept;
+  [[nodiscard]] uint32_t cell_y(Scalar value) const noexcept;
+  [[nodiscard]] uint32_t cell_index(uint32_t x, uint32_t y) const noexcept;
+  [[nodiscard]] uint32_t cell_index(const vec2& p) const noexcept;
 
-  [[nodiscard]] const GridCell& get_cell(std::size_t index) const noexcept;
-  [[nodiscard]] const GridCell& get_cell(std::size_t x, std::size_t y) const noexcept;
+  [[nodiscard]] const GridCell& get_cell(uint32_t index) const noexcept;
+  [[nodiscard]] const GridCell& get_cell(uint32_t x, uint32_t y) const noexcept;
   [[nodiscard]] const GridCell& get_cell(const vec2& p) const noexcept;
 
   /// @return Iterator to collect all GridCells that intersect the `target`.
@@ -75,8 +77,8 @@ struct UniformGrid : core::SpatialSearchBase {
 
   Rect area_{};
   Scalar cellsize_{};
-  std::size_t columns_{};
-  std::size_t rows_{};
+  uint32_t columns_{};
+  uint32_t rows_{};
 };
 
 } // namespace uniform_grid
