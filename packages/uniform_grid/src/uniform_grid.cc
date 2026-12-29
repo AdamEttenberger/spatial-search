@@ -17,10 +17,10 @@ constexpr uint32_t kMaxCellsInAxis = 200;
 
 UniformGrid::UniformGrid(std::span<const vec2> values) noexcept
     : points_(values.size())
-    , area_(Rect::boundingRect(values)) {
+    , bounds_(Rect::boundingRect(values)) {
   CHECK(values.size() < std::numeric_limits<uint32_t>::max());
-  const Scalar width = area_.width();
-  const Scalar height = area_.height();
+  const Scalar width = bounds_.width();
+  const Scalar height = bounds_.height();
   cellsize_ = std::max(width, height) / kMaxCellsInAxis;
   if (cellsize_ == 0.0_scalar) {
     columns_ = 1u;
@@ -43,10 +43,10 @@ UniformGrid::UniformGrid(std::span<const vec2> values) noexcept
       const uint32_t x = index % columns_;
       const uint32_t y = index / columns_;
       const Rect cell_bounds{
-        std::fma(static_cast<Scalar>(x), cellsize_, area_.xmin),
-        std::fma(static_cast<Scalar>(y), cellsize_, area_.ymin),
-        std::fma(static_cast<Scalar>(x + 1), cellsize_, area_.xmin),
-        std::fma(static_cast<Scalar>(y + 1), cellsize_, area_.ymin),
+        std::fma(static_cast<Scalar>(x), cellsize_, bounds_.xmin),
+        std::fma(static_cast<Scalar>(y), cellsize_, bounds_.ymin),
+        std::fma(static_cast<Scalar>(x + 1), cellsize_, bounds_.xmin),
+        std::fma(static_cast<Scalar>(y + 1), cellsize_, bounds_.ymin),
       };
       cells_.emplace_back(cell_bounds, x, y, cell_begin_point, count);
       cell_begin_point += count;
@@ -70,7 +70,7 @@ UniformGrid::UniformGrid(UniformGrid&& other) noexcept { operator=(std::move(oth
 UniformGrid& UniformGrid::operator=(UniformGrid&& other) noexcept {
   points_ = std::move(other.points_);
   cells_ = std::move(other.cells_);
-  area_ = std::exchange(other.area_, {});
+  bounds_ = std::exchange(other.bounds_, {});
   cellsize_ = std::exchange(other.cellsize_, {});
   columns_ = std::exchange(other.columns_, {});
   rows_ = std::exchange(other.rows_, {});
@@ -80,7 +80,7 @@ UniformGrid& UniformGrid::operator=(UniformGrid&& other) noexcept {
 UniformGrid::~UniformGrid() noexcept = default;
 
 void UniformGrid::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
-  if (!output_heap.capacity() || !bounds().intersects(target)) {
+  if (!output_heap.capacity() || !bounds_.intersects(target)) {
     return;
   }
 
@@ -98,25 +98,23 @@ void UniformGrid::query_impl(const Circle& target, core::SpanHeap<vec2>& output_
   }
 }
 
-const Rect& UniformGrid::bounds() const noexcept { return area_; }
-
 uint32_t UniformGrid::cell_x(Scalar value) const noexcept {
-  if (cellsize_ == 0.0_scalar || value <= area_.xmin) {
+  if (cellsize_ == 0.0_scalar || value <= bounds_.xmin) {
     return 0;
   }
-  if (value >= area_.xmax) {
+  if (value >= bounds_.xmax) {
     return columns_ - 1;
   }
-  return std::clamp(static_cast<uint32_t>(std::floor((value - area_.xmin) / cellsize_)), 0u, columns_ - 1u);
+  return std::clamp(static_cast<uint32_t>(std::floor((value - bounds_.xmin) / cellsize_)), 0u, columns_ - 1u);
 }
 uint32_t UniformGrid::cell_y(Scalar value) const noexcept {
-  if (cellsize_ == 0.0_scalar || value <= area_.ymin) {
+  if (cellsize_ == 0.0_scalar || value <= bounds_.ymin) {
     return 0;
   }
-  if (value >= area_.ymax) {
+  if (value >= bounds_.ymax) {
     return rows_ - 1;
   }
-  return std::clamp(static_cast<uint32_t>(std::floor((value - area_.ymin) / cellsize_)), 0u, rows_ - 1u);
+  return std::clamp(static_cast<uint32_t>(std::floor((value - bounds_.ymin) / cellsize_)), 0u, rows_ - 1u);
 }
 uint32_t UniformGrid::cell_index(uint32_t x, uint32_t y) const noexcept { return x + (y * columns_); }
 uint32_t UniformGrid::cell_index(const vec2& p) const noexcept { return cell_index(cell_x(p.x), cell_y(p.y)); }
@@ -126,7 +124,7 @@ const GridCell& UniformGrid::get_cell(uint32_t x, uint32_t y) const noexcept { r
 const GridCell& UniformGrid::get_cell(const vec2& p) const noexcept { return cells_[cell_index(p)]; }
 
 std::generator<std::pair<const GridCell&, Scalar>> UniformGrid::find_cells(const Circle& target) const noexcept {
-  if (!area_.intersects(target)) {
+  if (!bounds_.intersects(target)) {
     co_return;
   }
 

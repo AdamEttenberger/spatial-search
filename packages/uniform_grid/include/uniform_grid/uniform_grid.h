@@ -56,9 +56,6 @@ struct UniformGrid : core::SpatialSearchBase {
   void query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept;
 
  private:
-  /// @return The minimum bounding box containing all points in the Grid.
-  [[nodiscard]] const Rect& bounds() const noexcept;
-
   [[nodiscard]] uint32_t cell_x(Scalar value) const noexcept;
   [[nodiscard]] uint32_t cell_y(Scalar value) const noexcept;
   [[nodiscard]] uint32_t cell_index(uint32_t x, uint32_t y) const noexcept;
@@ -75,9 +72,13 @@ struct UniformGrid : core::SpatialSearchBase {
   std::vector<vec2> points_;
   std::vector<GridCell> cells_;
 
-  Rect area_{};
+  /// @brief The minimum bounding box containing all points in the Grid.
+  Rect bounds_{};
+  /// @brief The square dimensions of each gridcell.
   Scalar cellsize_{};
+  /// @brief The number of GridCell columns.
   uint32_t columns_{};
+  /// @brief The number of GridCell rows.
   uint32_t rows_{};
 };
 
