@@ -2,6 +2,7 @@
 """Generates an SVG graph image."""
 
 import argparse
+from datetime import datetime
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -49,7 +50,7 @@ def make_graph(title, algorithms, output):
     squeeze=False
   )
   fig.suptitle(title, fontsize=14, y=0.99)
-  fig.text(0.98, 0.99, max_date, ha="right", va="top")
+  fig.text(0.98, 0.99, datetime.fromisoformat(max_date).strftime("%Y-%m-%d %H:%M:%S UTC"), ha="right", va="top")
   fig.subplots_adjust(top=0.86)
   for ax, (panel_title, key) in zip(axs[:, 0], panels):
     ax.set_title(panel_title)
