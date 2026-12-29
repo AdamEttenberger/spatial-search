@@ -26,6 +26,10 @@ struct FlatKDTree : core::SpatialSearchBase {
   [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatKDTree"; }
 
   explicit FlatKDTree(std::span<const vec2> values) noexcept;
+  FlatKDTree(const FlatKDTree&) = delete;
+  FlatKDTree& operator=(const FlatKDTree&) = delete;
+  FlatKDTree(FlatKDTree&&) noexcept = default;
+  FlatKDTree& operator=(FlatKDTree&&) noexcept = default;
   ~FlatKDTree() noexcept override;
 
  protected:

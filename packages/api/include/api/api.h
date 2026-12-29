@@ -57,8 +57,8 @@ struct SpatialSearchAlgorithm final : public Algorithm {
 
   SpatialSearchAlgorithm(const SpatialSearchAlgorithm&) = delete;
   SpatialSearchAlgorithm& operator=(const SpatialSearchAlgorithm&) = delete;
-  SpatialSearchAlgorithm(SpatialSearchAlgorithm&&) = default;
-  SpatialSearchAlgorithm& operator=(SpatialSearchAlgorithm&&) = default;
+  SpatialSearchAlgorithm(SpatialSearchAlgorithm&&) noexcept = default;
+  SpatialSearchAlgorithm& operator=(SpatialSearchAlgorithm&&) noexcept = default;
 
   ~SpatialSearchAlgorithm() noexcept override = default;
 

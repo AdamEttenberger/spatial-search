@@ -20,8 +20,8 @@ struct scope_exit final {
 
   scope_exit(const scope_exit&) = delete;
   scope_exit& operator=(const scope_exit&) = delete;
-  scope_exit(scope_exit&&) = delete;
-  scope_exit& operator=(scope_exit&&) = delete;
+  scope_exit(scope_exit&&) noexcept = delete;
+  scope_exit& operator=(scope_exit&&) noexcept = delete;
 
   ~scope_exit() noexcept {
     if (!callback_.has_value()) {

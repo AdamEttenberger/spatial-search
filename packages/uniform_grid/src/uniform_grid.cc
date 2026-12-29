@@ -64,6 +64,17 @@ UniformGrid::UniformGrid(std::span<const vec2> values) noexcept
   }
 }
 
+UniformGrid::UniformGrid(UniformGrid&& other) noexcept { operator=(std::move(other)); }
+UniformGrid& UniformGrid::operator=(UniformGrid&& other) noexcept {
+  points_ = std::move(other.points_);
+  cells_ = std::move(other.cells_);
+  area_ = std::exchange(other.area_, {});
+  cellsize_ = std::exchange(other.cellsize_, {});
+  columns_ = std::exchange(other.columns_, {});
+  rows_ = std::exchange(other.rows_, {});
+  return *this;
+}
+
 UniformGrid::~UniformGrid() noexcept = default;
 
 void UniformGrid::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {

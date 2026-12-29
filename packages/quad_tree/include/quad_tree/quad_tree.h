@@ -24,6 +24,10 @@ struct FlatQuadTree : core::SpatialSearchBase {
   [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "FlatQuadTree"; }
 
   explicit FlatQuadTree(std::span<const vec2> values) noexcept;
+  FlatQuadTree(const FlatQuadTree&) = delete;
+  FlatQuadTree& operator=(const FlatQuadTree&) = delete;
+  FlatQuadTree(FlatQuadTree&&) noexcept = default;
+  FlatQuadTree& operator=(FlatQuadTree&&) noexcept = default;
   ~FlatQuadTree() noexcept override;
 
  protected:

@@ -13,6 +13,10 @@ struct BruteForce : core::SpatialSearchBase {
   [[nodiscard]] static constexpr std::string_view algorithm_name() noexcept { return "BruteForce"; }
 
   explicit BruteForce(std::span<const vec2> values) noexcept;
+  BruteForce(const BruteForce&) = delete;
+  BruteForce& operator=(const BruteForce&) = delete;
+  BruteForce(BruteForce&&) noexcept = default;
+  BruteForce& operator=(BruteForce&&) noexcept = default;
   ~BruteForce() noexcept override;
 
  protected:

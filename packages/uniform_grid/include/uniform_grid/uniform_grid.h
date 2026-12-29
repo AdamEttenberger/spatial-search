@@ -44,6 +44,10 @@ struct UniformGrid : core::SpatialSearchBase {
   /// @brief Groups the provided points into gridcells.
   /// @param values Points to **copy** into the Grid.
   explicit UniformGrid(std::span<const vec2> values) noexcept;
+  UniformGrid(const UniformGrid&) = delete;
+  UniformGrid& operator=(const UniformGrid&) = delete;
+  UniformGrid(UniformGrid&&) noexcept;
+  UniformGrid& operator=(UniformGrid&&) noexcept;
   ~UniformGrid() noexcept override;
 
  protected:

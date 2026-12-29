@@ -15,24 +15,16 @@
 
 namespace core {
 
-template <typename T>
-concept SpatialSearch =
-  std::constructible_from<T, std::span<const core::vec2>>
-  && std::is_destructible_v<T>
-  && !std::is_array_v<T>
-  && requires(
-    T& t,
-    const core::Circle& target,
-    core::SpanHeap<core::vec2>& output_heap,
-    std::span<core::vec2> output_span
-  ) {
-       { T::algorithm_name() } -> std::convertible_to<std::string_view>;
-       { t.query(target, output_heap) } -> std::same_as<void>;
-       { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
-       { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
-     };
-
 namespace detail {
+
+template <typename T>
+concept SpatialSearchConstructible =
+  std::constructible_from<T, std::span<const core::vec2>>
+  && std::is_nothrow_constructible_v<T, std::span<const core::vec2>>
+  && std::is_nothrow_move_constructible_v<T>
+  && std::is_nothrow_move_assignable_v<T>
+  && std::is_nothrow_destructible_v<T>
+  && !std::is_array_v<T>;
 
 /// @brief Grants access to a protected query_impl without any friend declarations
 template <typename T>
@@ -48,9 +40,7 @@ struct SpatialSearchImplProbe : T {
   }
 
   static constexpr bool has_interface_v =
-    std::constructible_from<T, std::span<const core::vec2>>
-    && std::is_destructible_v<T>
-    && !std::is_array_v<T>
+    detail::SpatialSearchConstructible<T>
     && requires(T&& self, const core::Circle& target, core::SpanHeap<core::vec2>& output_heap) {
          {
            std::invoke(&SpatialSearchImplProbe::query_impl, std::forward<T>(self), target, output_heap)
@@ -59,6 +49,21 @@ struct SpatialSearchImplProbe : T {
 };
 
 } // namespace detail
+
+template <typename T>
+concept SpatialSearch =
+  detail::SpatialSearchConstructible<T>
+  && requires(
+    T& t,
+    const core::Circle& target,
+    core::SpanHeap<core::vec2>& output_heap,
+    std::span<core::vec2> output_span
+  ) {
+       { T::algorithm_name() } -> std::convertible_to<std::string_view>;
+       { t.query(target, output_heap) } -> std::same_as<void>;
+       { t.query_ordered(target, output_span) } -> std::same_as<std::size_t>;
+       { t.query_unordered(target, output_span) } -> std::same_as<std::size_t>;
+     };
 
 template <typename T>
 using SpatialSearchImplProbe = detail::SpatialSearchImplProbe<std::remove_cvref_t<T>>;
