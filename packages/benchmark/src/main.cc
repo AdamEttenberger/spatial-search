@@ -17,6 +17,16 @@
 
 namespace {
 
+void enforce_timezone() {
+#if WIN32
+  _putenv_s("TZ", "UTC");
+  _tzset();
+#else
+  setenv("TZ", "UTC", 1);
+  tzset();
+#endif
+}
+
 static void BM_Setup(
   benchmark::State& state,
   api::Algorithm& algorithm,
@@ -92,6 +102,7 @@ static void BM_Query(
 } // namespace
 
 int main(int argc, char** argv) {
+  enforce_timezone();
   benchmark::MaybeReenterWithoutASLR(argc, argv);
   benchmark::Initialize(&argc, argv);
   if (benchmark::ReportUnrecognizedArguments(argc, argv)) {
