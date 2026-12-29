@@ -19,7 +19,6 @@ struct KDNode final {
   uint32_t first_child = 0;
   uint32_t begin_point = 0;
   uint32_t end_point = 0;
-  Scalar median = std::numeric_limits<Scalar>::signaling_NaN();
 };
 
 struct FlatKDTree : core::SpatialSearchBase {

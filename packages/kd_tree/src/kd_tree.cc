@@ -27,8 +27,7 @@ FlatKDTree::FlatKDTree(std::span<const vec2> values) noexcept
     /*bounds=*/Rect::boundingRect(points_),
     /*first_child=*/0,
     /*begin_point=*/0,
-    /*end_point=*/static_cast<uint32_t>(points_.size()),
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+    /*end_point=*/static_cast<uint32_t>(points_.size())
   );
   subdivide(0, 0);
 }
@@ -110,10 +109,9 @@ void FlatKDTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
   const auto begin = points_.begin() + node.begin_point;
   const auto end = points_.begin() + node.end_point;
   const uint32_t first_child = static_cast<uint32_t>(nodes_.size());
-  const Scalar median = find_median(std::span(begin, end), axis);
   nodes_[node_index].first_child = first_child;
-  nodes_[node_index].median = median;
 
+  const Scalar median = find_median(std::span(begin, end), axis);
   const auto split = std::partition(begin, end, [median, axis](const vec2& point) {
     return point[axis] < median;
   });
@@ -136,15 +134,13 @@ void FlatKDTree::subdivide(uint32_t node_index, uint32_t depth) noexcept {
     /*bounds=*/bounds_lower,
     /*first_child=*/0,
     /*begin_point=*/part_begin,
-    /*end_point=*/part_split,
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+    /*end_point=*/part_split
   );
   nodes_.emplace_back(
     /*bounds=*/bounds_upper,
     /*first_child=*/0,
     /*begin_point=*/part_split,
-    /*end_point=*/part_end,
-    /*median=*/std::numeric_limits<Scalar>::signaling_NaN()
+    /*end_point=*/part_end
   );
 
   for (uint32_t offset : std::views::iota(0, 2)) {
