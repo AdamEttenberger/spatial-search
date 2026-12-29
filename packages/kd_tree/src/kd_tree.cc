@@ -35,7 +35,7 @@ FlatKDTree::FlatKDTree(std::span<const vec2> values) noexcept
 FlatKDTree::~FlatKDTree() noexcept = default;
 
 void FlatKDTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
-  if (!output_heap.capacity() || !bounds().intersects(target)) {
+  if (!output_heap.capacity() || !target.is_normalized() || !bounds().intersects(target)) {
     return;
   }
 

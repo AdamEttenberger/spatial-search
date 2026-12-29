@@ -35,7 +35,7 @@ FlatQuadTree::FlatQuadTree(std::span<const vec2> values) noexcept
 FlatQuadTree::~FlatQuadTree() noexcept = default;
 
 void FlatQuadTree::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
-  if (!output_heap.capacity() || !bounds().intersects(target)) {
+  if (!output_heap.capacity() || !target.is_normalized() || !bounds().intersects(target)) {
     return;
   }
 

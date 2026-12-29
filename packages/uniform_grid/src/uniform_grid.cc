@@ -80,7 +80,7 @@ UniformGrid& UniformGrid::operator=(UniformGrid&& other) noexcept {
 UniformGrid::~UniformGrid() noexcept = default;
 
 void UniformGrid::query_impl(const Circle& target, core::SpanHeap<vec2>& output_heap) const noexcept {
-  if (!output_heap.capacity() || !bounds_.intersects(target)) {
+  if (!output_heap.capacity() || !target.is_normalized() || !bounds_.intersects(target)) {
     return;
   }
 
