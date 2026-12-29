@@ -22,15 +22,18 @@ Collection of C++ spatial query algorithms.
 
 | Project Name                                            | Reason |
 | ------------------------------------------------------- | ------ |
-| [Google Benchmark](https://github.com/google/benchmark) | For measuring relative algorithm performance, and producing JSON files used to generate graphs. |
-| [Google Test](https://github.com/google/googletest)     | For testing algorithm edge cases. |
+| [Google Benchmark](https://github.com/google/benchmark) | Measuring relative algorithm performance, and producing JSON files used to generate graphs. |
+| [Google Test](https://github.com/google/googletest)     | Testing algorithm edge cases. |
+| [Matplotlib](https://matplotlib.org/)                   | Generating graph images from benchmark results during GitHub Actions CI Pipeline. |
 
 ## Recommended IDE Setup
 
 * C++26
-* MSVC cl (Visual Studio 18 2026), clang (22+)
+* MSVC cl ([Visual Studio 18 2026](https://visualstudio.microsoft.com/)), [clang](https://clang.llvm.org/) (21+)
 * [CMake](https://cmake.org/) (4.5+)
 * [VS Code](https://code.visualstudio.com/)
+* (Optional, GitHub Actions) [Python](https://www.python.org/) (3+)
+* (Optional, GitHub Actions) [Matplotlib](https://matplotlib.org/) (3.11+)
 
 ## Supported Platforms
 
