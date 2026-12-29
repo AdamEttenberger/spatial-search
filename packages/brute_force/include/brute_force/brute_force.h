@@ -24,6 +24,7 @@ struct BruteForce : core::SpatialSearchBase {
 
  private:
   std::vector<vec2> points_;
+  Rect bounds_;
 };
 
 } // namespace brute_force
