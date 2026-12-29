@@ -19,10 +19,18 @@ def read_benchmark(filename):
   return root
 
 def make_graph(title, algorithms, output):
-  dates = sorted({item["date"] for history in algorithms.values() for item in history})
+  dates = sorted({
+    item["date"]
+    for history in algorithms.values()
+    for item in history
+  })
   if not dates:
     return
-  by_date = {name: {item["date"]: item for item in history} for name, history in algorithms.items()}
+  max_date = dates[-1]
+  by_date = {
+    name: {item["date"]: item for item in history}
+    for name, history in algorithms.items()
+  }
   panels = [
     ("Time (ns, lower is better) x CI Runs ", "real_time"),
     ("CPU (ns, lower is better) x CI Runs", "cpu_time"),
@@ -41,11 +49,12 @@ def make_graph(title, algorithms, output):
     squeeze=False
   )
   fig.suptitle(title, fontsize=14, y=0.99)
+  fig.text(0.98, 0.99, max_date, ha="right", va="top")
   fig.subplots_adjust(top=0.86)
   for ax, (panel_title, key) in zip(axs[:, 0], panels):
     ax.set_title(panel_title)
-    for algorithm_name in algorithms:
-      ax.plot([by_date[algorithm_name].get(date, {}).get(key, np.nan) for date in dates], label=algorithm_name)
+    for algorithm_name, history in by_date.items():
+      ax.plot([history.get(date, {}).get(key, np.nan) for date in dates], label=algorithm_name)
     ax.grid(True)
     ax.legend()
     ax.xaxis.get_major_locator().set_params(integer=True)
