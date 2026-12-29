@@ -19,7 +19,7 @@ namespace detail {
 struct enumerate_u32_fn final : std::ranges::range_adaptor_closure<enumerate_u32_fn> {
   template <std::ranges::viewable_range R>
   constexpr auto operator()(R&& r) const {
-    return std::views::zip(std::views::iota(std::uint32_t{0}), std::forward<R>(r));
+    return std::views::zip(std::views::iota(uint32_t{0}), std::forward<R>(r));
   }
 };
 
